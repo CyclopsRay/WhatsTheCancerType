@@ -61,6 +61,33 @@ Core pipeline steps of weeks 2–6 and the Visium endpoint have a first working 
    ASC → own STM 11/14, SSC → own ABS 9/10. Next: shuffled-label null, leave-one-donor-out,
    moscot comparison if it can be installed.
 
+## Status at 2026-12-04 (final sprint)
+
+Ten experiment groups ran in one day (plan and valuation: `report/12_04_record.md`; results:
+`report/12_04_report.md`). The 10-19 robustness items 1–3 and 5 are now done (pooled fit,
+leave-one-person-out, HP vs SSL, mito check, matching nulls, within-state split, NMF programmes).
+The "Four next-step models" follow-ups are answered: the flow does not beat other people's polyps in
+any space or with composition conditioning; detection is settled on the own-person reference.
+
+Remaining before the final deliverable (owner decisions):
+1. Choose the claims for the final talk / report from the 12-04 results; replace the DIS-only route
+   sets by the pooled sets wherever they are quoted.
+2. Optional follow-ups, none started: the 40 % own-offset predictor in a different set of people;
+   a specimen-level detection call; TA vs TVA; rare cell types; spatial cell–cell signalling.
+3. Commit and push the sprint (scripts, figures, report).
+
+### Follow-up round G1–G3 (2026-12-04, done)
+
+Done: regulators (G3), polyp-to-carcinoma axis (G2), driver genotype beyond MSI (G1 fallback).
+Pending owner decisions:
+- Log in to Synapse for the 253 exome VCFs? Would raise the driver-by-route test from 6 to 35
+  people with a single-cell route. No credential exists on this host; none was created.
+- Run on 2026-12-04 evening as H1–H3 (specimen-level call, histology dose-response, immune
+  follow-up); results in `report/12_11_report.md`.
+- Final report: first draft and supplement in `presentation/final_paper/`; owner rewrites and
+  decides claims. Final slide deck not started.
+- Dropped: route from H&E (7 sections), copy number from scRNA (new packages).
+
 ## Four next-step models (implemented 2026-10-23)
 
 First full runs of the deck's closing four (results: `report/10_23_report.md`, 10-23 sections):

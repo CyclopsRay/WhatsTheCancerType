@@ -1,6 +1,92 @@
 # Project knowledge
 
+## Second follow-up round facts (2026-12-04, H1–H3)
+
+- **The own-reference detection AUROC (0.95 / 0.90) is not a specimen-level result.** The saved
+  own references contain half of every healthy specimen of the person, so no saved own-reference
+  score has a healthy specimen outside its reference. The fair version (one healthy specimen as
+  reference, a second healthy specimen as the negative; `derived/extra_h1/h1_own1_cells.tsv.gz`)
+  gives specimen AUROC 0.77, against 0.87–0.88 for a pooled reference of other people's healthy
+  cells. Do not say "the own reference is what makes detection work" at the specimen level.
+- A second healthy specimen of the same person, scored against one healthy specimen, has a median
+  8 % of cells beyond the 95th percentile (0.37 SD; up to 34 % / 1.1 SD in HTA11_7663). A pooled
+  other-people reference absorbs this better (median 3.6 %).
+- **Detection and route calls both need new cells.** Polyps with < 5 % ASC / SSC (8 / 35:
+  HTA11_7469, 7862, 83, 5216, 5212, 10167, 5363, 7663) are mostly missed (1 / 8) and routed at
+  chance (3 / 8); at ≥ 5 % it is 25 / 27 and 26 / 27.
+- **Polyp size exists:** portal biospecimen `BiospecimenDimension1` (cm), filled for 35 / 36 paired
+  polyps (missing HTA11_411), empty on normals. HTA11_8920's HP is recorded as 8.8 cm
+  (implausible). Tables: `derived/extra_h2/h2_polyp_meta.tsv`, `portal_hta11_biospecimen.tsv`.
+- **No dysplasia grade anywhere** (portal, Table 4, h5ad). Age is in h5ad `development_stage` and
+  Supplementary Table 4 (they agree); Table 4 also has `SEGMENT`, `SIDE`, `familyhistory`, `RACE`.
+  The portal morphology code is missing for 8 / 9 paired HPs and wrong for HTA11_6310; use h5ad
+  `Polyp_Type`.
+- **Immune transcripts in the epithelial objects travel with T-cell reads** (ρ 0.80 over 66
+  specimens). Read any immune gene "up in polyp epithelium" (e.g. serrated-only GZMA, GNLY) as
+  T-cell RNA load unless it survives a T-read residual. Non-epithelial object: CCR6 and GZMK
+  absent, CD27 has 0 UMIs, no NK / CD8 labels. T/NK pseudobulk at ≥ 10 cells pairs 8 conventional
+  / 6 serrated people.
+- **Reusable caches:** `derived/extra_h1/h1_panel_{DIS,VAL}.npz` (per-cell counts, 632 route-set and
+  marker genes) and `derived/extra_h3/h3_epi_cells.npz` (72 immune / ligand genes, 122,811
+  epithelial cells).
+- Loading the portal `processed_syn_data.json` (388 MB) needs a compute node (`srun --mem=16G`).
+  The session scratchpad under `/scratch` is node-local: `srun` jobs cannot see it.
+
+## Follow-up round facts (2026-12-04, G1–G3)
+
+- **Synapse Level-3 exome VCFs need a login.** Anonymous download returns 403 for all 253;
+  209 (124 people) open to any logged-in user, 44 stay read-only. No CRDC mirror. They are not
+  all polyps: prefixes WD 102, MPP 78, MAP 29, S 20, SG 16; 92 files (54 people) are primary
+  carcinoma (corrects the "all `MAP.*_polyp`" note in record 005). The 209 newer files are
+  tumour-only, germline-filtered re-uploads (2026-11-20), so restrict to hotspot / truncating
+  drivers if they are ever used. Inventory: `derived/extra_g1/g1_synapse_vcf_inventory.tsv`.
+- **The OSF abnormal-epithelium object's polyp cells are the same barcodes as DIS/VAL** (counts
+  within 2 UMI). Never pool it with DIS/VAL. Its gene list drops mito, ribosomal and most lncRNA
+  genes (about 44 % of UMIs); its typed carcinoma cells are mostly labelled CSC; typed
+  carcinomas there: 5 MSS, 2 MSI specimens.
+- **Six conventional polyp people are outside the pooled paired fit** (HTA11_1391, 10623, 10711,
+  11156, 11167, 7128): use them to check any "reverses in carcinoma" call, which otherwise shares
+  polyp noise with step 1.
+- **Regulator libraries are on disk** in `/nfs-stor/$USER/HTA11/data/genesets/` (TRRUST, ChEA,
+  ENCODE/ChEA consensus, KEGG, Reactome, GO BP, CollecTRI, DoRothEA; `SOURCES.tsv` has URL and
+  md5). decoupler is not installed; signed TF activity is done in numpy in
+  `scripts/extra_regulators.py`. Single-TF results depend on the library; AP-1 dimers share
+  targets and count as one signal.
+- **Serrated set-based enrichment terms do not survive leave-one-person-out** (3 / 43); use the
+  full-ranking results (GSEA, TF activity) for serrated claims.
+- **Shell/env gotchas:** the hta11 venv cannot verify HTTPS certificates (it looks under the old
+  `/l/users` path): set `SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt`. The shell has
+  `noclobber` set: overwrite logs with `>|`. `pkill -f PATTERN` kills the calling shell when the
+  pattern is in its own command line. Some `ST_master` captures lack the `LCM_ROI` column.
+
 ## Durable facts
+
+- **2026-12-04: `ST_master` now holds 45 captures, not only the 7 HTA11 polyp captures.** F2
+  downloaded the carcinoma captures (4.9 GB) and one non-HTA11 polyp (`6723_4_WD86055`). The older
+  scripts glob `*_master.h5ad` (`visium_scoring.py`, `visium_mapping.py`, `visium_marker_calls.py`,
+  `map_analysis.py`): before rerunning any of them, restrict the glob to the polyp captures
+  (`7319_*`, `8270_*` with `HTA11`), or they will pull in carcinoma sections. Two carcinoma
+  captures are smooth muscle only.
+- **2026-12-04: detection works because of the person's own healthy reference, not the deep model.**
+  PCA distance with an own-person reference gives 0.84 / 0.87 (scArches adds 0.06–0.09). Two healthy
+  specimens of one person separate at AUROC 0.55–0.67, so any "polyp vs own healthy" AUROC is partly a
+  specimen effect; only new cells vs other polyp cells is free of it. The same healthy-reference
+  idea does not work on Visium spots (E2), even with the section's own normal spots as reference.
+- **2026-12-04: use the pooled DIS+VAL gene sets (358 shared / 211 conventional-only / 155
+  serrated-only), not the DIS-only route sets (53 / 68).** Only 14 / 12 of the DIS-only route-specific
+  genes survive every leave-one-person-out refit. Two-polyp people (HTA11_8622, HTA11_6818) are the
+  most influential in the pooled fit.
+- **2026-12-04: OSF WES calls are tumour vs matched normal (Mutect2), 97 samples = 85 carcinoma +
+  12 polyp; the polyps come from 7 people, 6 of them HTA11 and in our scRNA; all 7 Visium polyps
+  are covered.** HTA11_6801 has no WES. HTA11_6134's median depth is 27.
+- **Corrected 2026-12-04: `scRNA/abnormal_epithelium.h5ad` X is integer counts on a filtered list of
+  16,464 genes** (the note below saying X is not raw counts is wrong). The MSS / MSI-H people in the
+  non-epithelial object belong to the spatial cancer cohort and cannot type the 7 untyped carcinomas
+  in DIS / VAL.
+- **2026-12-04: route is not confounded with site once HP and SSL are pooled** (proximal 11
+  conventional / 6 serrated, distal 7 / 8): HP sits distal, SSL proximal. Site separates HP from
+  SSL (odds ratio 14, p 0.09), not conventional from serrated.
+- `rm` is aliased to interactive on this host and hangs a non-interactive shell; use `\rm`.
 
 - **2026-10-23: in only two Visium captures does normal mucosa touch the polyp.** Distance from
   each `normal_mucosa` spot to the nearest `adenoma` spot, in spot spacings (44.8 px): 8270_2
@@ -79,7 +165,9 @@
   Phase 2; `/l` cleared after 10-26). The envs were copied, not rebuilt. Their text prefixes were
   rewritten, but about 200 conda `.so`/tools still carry `/l/users` defaults compiled in (openssl,
   terminfo, tcl, Qt). If an env fails on a missing `/l/users/...` path, rebuild it rather than
-  patching the binary: the new prefix is one character longer.
+  patching the binary: the new prefix is one character longer. A first relink pass missed 16
+  symlinks, the `venvs/hta11/bin/python` interpreter among them, so jobs still ran Python from /l.
+  They were fixed 10-26. To check: `find /nfs-stor/$USER -type l -lname '/l/*'` should print nothing.
 - OSF `scRNA/abnormal_epithelium.h5ad` (42 MB) has MSS/MSI labels on malignant
   epithelium (`Tumor_Type` MSS 2,434 / MSI 272 cells) but `X` is not raw counts.
 

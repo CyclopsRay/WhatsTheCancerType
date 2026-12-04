@@ -64,6 +64,54 @@ Raw error is depth-driven (ρ −0.94); depth-adjusted from saved tables. Error 
 hidden-layer distance finds SSC (0.85). Open: build the depth calibration into the script
 (simulated-count expected deviance) and redraw fig22; decide whether to mask ambient genes.
 
+## Just finished, still being analysed (2026-12-04): final sprint, 10 experiment groups
+
+All jobs done, queue empty. Results in [12_04_report.md](report/12_04_report.md), plan and decisions in
+[12_04_record.md](report/12_04_record.md), figures fig23–fig38. The 10-26 recon / query runs were
+analysed as D1. One line each:
+- Core: pooled sets 358 / 211 / 155 hold under leave-one-person-out; DIS-only route sets (53 / 68) do not.
+- Detect: own-person healthy reference gives AUROC 0.95 / 0.90, level with the supervised ceiling;
+  two healthy specimens of one person also separate (0.55–0.67).
+- Predict: own lining adds only a little (an offset, exploratory); the polyp change is not predictable.
+- Map: purity vs pathologist AUC 0.67–0.95 smoothed; no single best signal; no field effect.
+- E1 route from healthy lining: no. E2 healthy-reference anomaly on spots: no.
+- F1 drivers follow the route (4 / 4 conventional APC or CTNNB1; n = 7 people). F2 MSS cancers look
+  conventional, MSI serrated (Visium AUROC 1.00, 11 vs 9 people). F3 serrated more cytotoxic, partly.
+  F4 ordinary cells change too; about half of the change is cell mix.
+Open (owner): which claims go into the final talk / report; whether to follow up the 40 % own-offset
+predictor in other people; a specimen-level detection call; commit and push (nothing committed yet).
+Final report page: https://claude.ai/artifact/CqBeLodsiLGc3CZYRr7Q7f (source `presentation/final_report/`).
+
+## Just finished, still being analysed (2026-12-04): follow-up round G1–G3
+
+Results in `report/12_04_report.md` (sections "Extra G1/G2/G3"), decisions in
+`report/12_04_record.md`; figures fig39–41; on the report page under "Follow-up round".
+- **G3 regulators (holds):** conventional = Wnt / β-catenin–TCF (KEGG Wnt FDR 1.6e-7, survives
+  leave-one-out; LEF1, TCF7, ASCL2 up). Serrated = NF-κB, AP-1, SREBP target activity plus gastric
+  regulators (PDX1, ONECUT2, GATA4) up; interferon n.s.; MYC targets down in conventional.
+- **G2 polyp → carcinoma (partly):** shared genes continue in MSS carcinoma 50 / 267 (18.7 % vs
+  8.5 % random); conventional-only genes hold (Wnt targets ≈ 0 change). Reversal and
+  carcinoma-only lists do not replicate. 5 MSS and 2 MSI tumours, unpaired.
+- **G1 drivers (partly, small n; Synapse blocked):** the 253 Synapse VCFs need a login (209 open
+  to any logged-in user). Fallback on 20 carcinoma people: APC tracks the conventional side beyond
+  MSI on 2 people (p 0.023, not Bonferroni-significant); BRAF / RNF43 adds nothing beyond MSI.
+- **Owner decision open:** whether to log in to Synapse for the exome files (would give 35 people
+  with a single-cell route instead of 6).
+
+## Just finished, still being analysed (2026-12-04 evening): second follow-up round H1–H3
+
+Results in `report/12_11_report.md`, decisions in `report/12_11_record.md`; figures fig42–44.
+- **H1 specimen-level call (partly):** one biopsy against other people's healthy cells: specimen
+  AUROC 0.88 (26 / 35 polyps called, 46 / 49 healthy kept); route 29 / 35 with held-out gene sets.
+  The own reference does not help once the healthy comparison is fair (0.77). Polyps with < 5 %
+  new cells are missed (1 / 8) and routed at chance (3 / 8).
+- **H2 dose-response (partly):** conventional change grows with polyp size (ρ 0.61–0.74), mostly
+  through ASC share; serrated shows none; no grade recorded anywhere.
+- **H3 immune (partly, narrower than F3):** the epithelial cytotoxic signal is T-cell RNA load;
+  inside T/NK cells no cytotoxic shift is shown; serrated leans to more CD8 and exhaustion
+  (6 / 6, not significant after correction); candidate pair NECTIN2/PVR → CD226.
+- **Final report draft:** `presentation/final_paper/` (8-page draft + 8-page supplement).
+
 ## Blocked / parked
 
 - Synapse Level-4 objects (governance issue; no credentials on host).
@@ -71,6 +119,6 @@ hidden-layer distance finds SSC (0.85). Open: build the depth calibration into t
 
 ## Current reporting interval
 
-Week ending 2026-10-30: [record](report/10_30_record.md), [results](report/10_30_report.md). Previous: [10_23 results](report/10_23_report.md).
+Week ending 2026-12-11: [record](report/12_11_record.md), [results](report/12_11_report.md). Previous: [12_04 results](report/12_04_report.md) (final sprint and G1–G3).
 Select again with `bash scripts/ensure_week.sh` before each weekly update.
 Forward actions are in [PLAN.md](PLAN.md).

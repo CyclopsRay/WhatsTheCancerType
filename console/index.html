@@ -115,13 +115,14 @@ a { color: var(--hema); }
 
 <script>
 // ---- Data: edit these arrays on every project change ----
-const UPDATED = "2026-10-25 Dubai";
+const UPDATED = "2026-12-04 Dubai";
 const DEADLINES = [
+  { what: "Final talk / report", when: "date not recorded here", date: null },
   { what: "Midterm talk, 3–5 min", when: "Thu 2026-10-22", date: "2026-10-22" },
   { what: "Progress report, 3–5 pages, ≤1500 words, ≤5 figs", when: "Sat 2026-10-24 (draft still open)", date: "2026-10-24" },
   { what: "Meet an instructor on feasibility", when: "before the talk if possible", date: null },
 ];
-const VERDICT = "Enough for the midterm. The deck is rebuilt as a story (problem → data surprise → current models and gap → proposal → evidence → meaning), and four quick checks added two new evidence slides. The gaps below are the expected questions, not blockers.";
+const VERDICT = "Final sprint done (2026-12-04): ten experiment groups, all jobs finished. The gene backbone and own-reference detection hold; prediction from healthy lining adds only a little; mapping is a validation with no field effect. Full results: HTA11 Final Sprint Results, https://claude.ai/artifact/CqBeLodsiLGc3CZYRr7Q7f. Follow-up G1–G3 added the same day (regulators, polyp-to-carcinoma, drivers beyond MSI). Open: choose the claims for the final talk and report; decide whether to log in to Synapse for the 253 exome files. Second follow-up H1–H3 done; final report first draft and supplement are in presentation/final_paper.";
 const READY = [
   ["1 · Background and motivation", "done", "Drawn polyp/route figure + real H&E of both polyp kinds + why it matters; slides 1–2"],
   ["2 · Research question", "done", "Same-person two-route case (HTA11_6801), model gap, Eduardo's new-tool question; slides 3–5"],
@@ -136,6 +137,22 @@ const READY = [
 ];
 const STATUS = { done: "done", running: "running", next: "next", blocked: "blocked", parked: "parked", dropped: "dropped" };
 const ARMS = [
+  { id: "S1", name: "Final: Core robustness", sub: "C1–C4, fig30–32", st: "done",
+    d: "Pooled DIS+VAL sets <span class=num>358</span> / <span class=num>211</span> / <span class=num>155</span> hold under leave-one-person-out; the DIS-only route sets (53 / 68) do not. HP vs SSL r = 0.88. Matching nulls beaten (11/14, 9/10)." },
+  { id: "S2", name: "Final: Detect", sub: "D1–D4, fig23–25", st: "done",
+    d: "Own-person healthy reference: AUROC <span class=num>0.95</span> / <span class=num>0.90</span>, level with the supervised ceiling. At FDR 10 % it flags 95 % of SSC and 59 % of ASC. Two healthy specimens of one person also separate (0.55–0.67)." },
+  { id: "S3", name: "Final: Predict", sub: "P1–P4, fig26–27", st: "done",
+    d: "Own lining adds only a little: about 40 % of the person's offset wins <span class=num>23/33</span> (exploratory). The flow beats other people's polyps in 12/33; the polyp change is not predictable." },
+  { id: "S4", name: "Final: Map", sub: "M1–M2, fig28–29", st: "done",
+    d: "Purity vs pathologist AUC 0.67–0.95 smoothed (4 sections); route 7/7 by marker genes; no single best signal; no field effect." },
+  { id: "S5", name: "Final: extras", sub: "E1–E2, F1–F4, fig33–38", st: "done",
+    d: "Negative: route from healthy lining (E1), healthy-reference anomaly on spots (E2). Positive: drivers follow the route (F1, 7 people), MSS cancers look conventional and MSI serrated (F2, AUROC 1.00), ordinary cells change too (F4). Partly: serrated more cytotoxic (F3)." },
+  { id: "S6", name: "Final: follow-up", sub: "G1–G3, fig39–41", st: "done",
+    d: "G3 regulators: Wnt / TCF behind conventional; NF-kB, AP-1 and cholesterol programmes plus gastric regulators behind serrated; no interferon, MYC targets down. G2 polyp to carcinoma: shared genes continue (50 / 267 vs 8.5 % random), Wnt targets stay at polyp level; 5 MSS and 2 MSI tumours. G1 drivers: Synapse exomes need a login (not used); in 20 carcinoma people APC tracks the conventional side beyond MSI on 2 people only." },
+  { id: "S7", name: "Final: second follow-up", sub: "H1–H3, fig42–44", st: "done",
+    d: "H1 specimen call: one biopsy against other people's healthy cells, AUROC 0.88, route 29 / 35; the own reference does not help once the healthy comparison is fair (0.77); polyps with under 5 % new cells are missed. H2: conventional change grows with polyp size (rho 0.61–0.74), mostly through ASC share; no grade recorded. H3: the epithelial cytotoxic signal is T-cell RNA; inside T/NK cells no cytotoxic shift is shown." },
+  { id: "S8", name: "Final report draft", sub: "presentation/final_paper", st: "done",
+    d: "First draft, 8 pages with 7 figures, plus an 8-page supplement with 12 figures. Owner rewrites and decides the claims; the Detect paragraph follows H1." },
   { id: "A0", name: "Plan from feedback", sub: "record 10_23", st: "done",
     d: "Feedback reads as a feasibility worry about novel methods. Response: run the standard core end to end; OT and any marker-selection model become optional." },
   { id: "A1", name: "Data inspection", sub: "obs + raw counts", st: "done",
@@ -213,6 +230,9 @@ const JOBS = [
   ["341954–55", "/nfs-stor reachability, cpu + gpu", "COMPLETED"],
 ];
 const LOG = [
+  ["12-04 22:15", "Second follow-up H1–H3 (specimen-level call, histology dose-response, immune check) merged into report/12_11_*; final report draft and supplement written; report page updated."],
+  ["12-04 16:10", "Follow-up round G1–G3 by Opus subagents: regulators behind the gene sets (fig41), polyp-to-carcinoma axis (fig40), driver genotype beyond MSI (fig39; Synapse exomes blocked without a login). Report page updated."],
+  ["12-04", "Final sprint: Core, Detect, Predict, Map plus extras E1–E2 and F1–F4 run by Opus subagents; results in report/12_04_report.md, figures fig23–fig38, report page published."],
   ["10-25", "Progress report PDF exported (scripts/report_to_pdf.py): 5 pages of text and figures + 1 page of references; body ≈1,468 words."],
   ["10-25", "Progress report: Figure 1 redrawn as the pipeline (VAE, unbalanced OT + flow, detailed Visium/DestVI); label-free UMAP and person highlight added as Fig 2; Fig 5 now flow + the three Visium sections where the own reference wins. Positive results only in the report; negatives stay in the weekly report."],
   ["10-25", "Storage moved from /l/users to /nfs-stor (HPC Phase 2): all paths, symlinks and envs rewritten, every Python env tested, final sync 0 files. HTA11 env exported to env/. Therapeutic pushed to GitHub."],

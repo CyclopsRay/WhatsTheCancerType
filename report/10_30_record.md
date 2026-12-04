@@ -171,3 +171,80 @@ Framing choices to check (facts unchanged, see the 10-23 report):
   pp. 3–5, references p. 6 (references do not count toward the limit, owner). Fig 1 now has a and b
   side by side (3.5 in tall); Fig 5a shortened; Fig 5 is shrunk to fit page 5. Body ≈1,468 words.
   The internal provenance line under the figures was removed from the draft.
+
+## 2026-10-26 — Gene selection, score choice, other methods, RECOMB (discussion)
+
+- Owner: picking HVG on all cells (label-free) is the right direction; asked whether polyp genes
+  are variable enough to make the cut. Measured (report, 10-26): strong turn-on genes do (APCDD1,
+  NKD1, MMP7, CLDN2 into the top 500), but only ~20–27 % of all DE up-genes reach the top 2,000.
+  Reading: the canonical signal survives a pooled HVG pick; breadth needs all detected genes plus a
+  per-gene depth calibration (expected deviance at the cell's depth) rather than a gene filter.
+- Gene count without a filter: 33.7k (DIS) / 30.1k (VAL). Compute is no problem for scVI.
+- Latent vs residual: in a healthy-only model, genes silent in healthy cells give the encoder no
+  training signal, so new genes show up in the residual, not the latent. That matches 10-24 (error
+  finds ASC, distance finds SSC). Proposal: keep both; per-person conformal p-values from own healthy
+  cells, combined (Cauchy/Fisher) → calibrated, FDR-controlled score. Not decided.
+- Owner: try the other methods (Milo, MELD, MIL, contrastiveVI, constrained classifier). Single-cell
+  foundation models: not pursued (owner). Env: scvi-tools 1.3.3 has ContrastiveVI; pertpy and meld
+  are not installed.
+- RECOMB 2027: abstract registration 10-28 23:59 AoE (mandatory), full paper 11-04 AoE. Assessment
+  given: unlikely as the work stands. A possible method story is the within-person healthy
+  reference + two novelty axes + conformal FDR, benchmarked on ASC/SSC labels. Main risks: beating
+  Milo, no external dataset (DIS/VAL are both HTA11), co-author/instructor agreement. Suggested:
+  register the abstract, sprint ~5 days, go/no-go ~11-01, else ISMB 2027. Awaiting owner decision.
+- Found during the run: `/nfs-stor/$USER/venvs/hta11/bin/python` still links to
+  `/l/users/.../promotervi/bin/python`. 16 symlinks under /nfs-stor still point at /l (HTA11 venv,
+  promoterVI_data stream features, Therapeutic txgnn data); all targets exist under /nfs-stor. Not
+  relinked at first; relinked the same day (entry below).
+
+## 2026-10-26 — Two parallel anomaly runs: pooled HVG vs all genes (owner decision)
+
+- Owner chose to run both: `hvg_all` (2,000 Seurat HVG on all cells of the training people,
+  healthy + polyp, no labels) and `all` (every gene seen at least once in the training people's
+  cells, MT-/RP- out). The held-out person never enters gene choice. Training is still healthy only.
+- Depth calibration is now built into `polyp_recon.py`, the open item from 10-24.
+  `recon_cal` = (observed − expected summed NB deviance) / sd, where the expectation and sd come
+  from 10 count draws out of the cell's own reconstruction. The script also prints
+  Spearman(score, total counts) in healthy cells, so the calibration can be checked. The top-gene
+  list now ranks the excess deviance (observed − expected).
+  Without this, the `all` run would be unreadable: raw error was ρ −0.94 with depth on `detected`.
+- Jobs: tests 344292 (hvg_all), 344294 (all); full runs 344293, 344295 with afterok.
+- 10-26: relinked the 16 /l symlinks to /nfs-stor (list with old targets in
+  `~/.l_relink_backup_20261026.txt`). After relinking, `find` over /nfs-stor/$USER and $HOME finds
+  no link into /l, and the hta11 env imports.
+- Owner asked what AoE means. Anywhere on Earth = UTC−12. RECOMB abstract 10-28 23:59 AoE =
+  Thu 10-29 15:59 Dubai; full paper 11-04 23:59 AoE = Thu 11-05 15:59 Dubai.
+
+## 2026-10-26 — Person effect and all-cell training: scArches query (owner decision)
+
+- Owner: training on all cells (healthy + polyp) is fine. What matters is that no labels go in
+  manually and that the model generalises. Owner also asked whether the person (patient) effect
+  needs removing, and whether a VAE does that on its own.
+- Answer from earlier runs. Paired analyses (DE, polyp vs own healthy) cancel the person effect by
+  design. Cross-person steps (clusters, kNN, distance to *other* people's healthy cells) do not.
+  A VAE alone does not remove it: scVI without a person key clumps by person more than PCA (DIS
+  healthy same-person neighbours 0.57 vs 0.45). With donor_id as the batch key it is 0.30,
+  still 4× chance, and ASC/SSC stay apart (0.95). Correct by donor, never by specimen: there is
+  one processing batch per specimen, so specimen is confounded with polyp status.
+- Decision: scArches. `scripts/polyp_query.py`, modes `healthy` (anomaly model, polyp never seen)
+  and `all` (all training-people cells). Genes: 2,000 pooled HVG. A new person's donor embedding is
+  fitted on a random half of their healthy cells (`own`). The other half plus the polyp cells are
+  scored, so the reference cells are never scored. `all` adds a fully label-free query fitted on
+  all of the person's cells except the scored healthy half (`all`).
+  Scores:
+  - distance to training healthy cells and to own healthy cells (latent);
+  - depth-calibrated deviance (`healthy` mode);
+  - share of polyp neighbours and Leiden-cluster polyp share (`all` mode; these use the
+    training cells' specimen origin, not cell-type labels).
+  Evaluations: leave-one-person-out in DIS and VAL, plus one DIS model with VAL people as queries
+  (transfer).
+- Jobs: CPU tests 344316 (healthy), 344317 (all), waiting on the per-user CPU QOS limit. The full
+  GPU runs could not be queued yet (GPU submit limit, 4 recon jobs held); a waiter submits them
+  after the tests pass.
+- 10-26, smoke tests passed (3 epochs, 2 people per object; the numbers are not results).
+  recon: 344292 (hvg_all), 344294 (all). Full run 344293 is running; 344295 is queued.
+  query: 344316 (healthy), 344317 (all). Full runs: 344357 (`healthy`), 344358 (`all`).
+- Watch item: in the tests the built-in depth calibration only partly removes depth.
+  Spearman(score, counts) in healthy cells: raw −0.68 → calibrated −0.35 (hvg_all), and
+  −0.94 → −0.67 (all). This may be a 3-epoch underfit. If the full runs keep |ρ| > 0.3,
+  fall back to the per-person log–log regression adjustment from 10-24.

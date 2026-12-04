@@ -2,25 +2,33 @@
 
 Leave-one-person-out, same people and training cells as polyp_anomaly.py: train on the healthy
 cells of every other person in the object (<= 30,000), score all cells of the held-out person.
-Gene sets (chosen on the training healthy cells only, MT-/RPL/RPS out), one per run:
-  hvg       2,000 Seurat HVGs, as in polyp_anomaly.py
+Gene sets (MT-/RPL/RPS out), one per run. The held-out person never enters the choice:
+  hvg       2,000 Seurat HVGs of the training healthy cells, as in polyp_anomaly.py
   detected  every gene seen in >= 0.1 % of training healthy cells. Keeps genes that are
             nearly silent in healthy lining, which is where most polyp-up genes sit: only 16 % /
             24 % of DIS conventional / serrated up-genes are healthy HVGs.
+  hvg_all   2,000 Seurat HVGs of all cells (healthy + polyp, no labels) of the training people.
+            Pooling lifts APCDD1, NKD1, MMP7, CLDN2 into the top 500 (hvg_check_all.py).
+  all       every gene seen at least once in the training people's cells (no filter).
+The model is always trained on training healthy cells only.
 Model: scVI (2 x 128, 10 latent, NB, observed library), KL warm-up 50 epochs, <= 200 epochs,
 early stopping on validation ELBO (10 % of training cells).
 Scores per cell (higher = less like healthy):
   recon   NB deviance of the cell's counts under its own reconstruction (posterior-mean latent,
           observed library), summed over genes, divided by the cell's counts over those genes
+  recon_cal  depth-calibrated deviance: (observed - expected) / sd of the summed deviance, the
+          expectation and sd taken over 10 count draws from the same NB reconstruction. A cell
+          rebuilt exactly as well as the model expects at its depth scores 0. The raw `recon` is
+          depth-driven (Spearman -0.94 with counts in healthy cells, detected genes, 10-24).
   latent  mean distance to the 15 nearest training healthy cells in the latent space
 Per test: AUROC and AUPRC (polyp vs own healthy), new-cell AUROC / AUPRC inside the polyp, and the
-30 genes whose mean deviance rises most from own healthy to polyp (which genes the healthy model
-cannot rebuild).
+30 genes whose mean excess deviance (observed - expected) rises most from own healthy to polyp
+(which genes the healthy model cannot rebuild).
 
 Writes OUT_DIR/recon_people_{genes}.tsv, recon_cells_{obj}_{genes}.tsv.gz,
 recon_genes_{genes}.tsv, recon_states_{genes}.tsv and FIG_DIR/fig22_recon_{genes}.png.
 
-Usage: python polyp_recon.py DATA_DIR CELLS_DIR OUT_DIR FIG_DIR {hvg,detected} [--test]
+Usage: python polyp_recon.py DATA_DIR CELLS_DIR OUT_DIR FIG_DIR {hvg,detected,hvg_all,all} [--test]
 """
 import sys
 from pathlib import Path
@@ -34,44 +42,55 @@ import scvi
 import torch
 from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.neighbors import NearestNeighbors
+from scvi.distributions import NegativeBinomial
 
 from next_common import (OBJECTS, NEW_STATE, INK, MUTED, ROUTE_COLOR, SEED, load_object, pick_hvg,
                          counts_adata, style_axes)
 
-KNN, MIN_NORMAL, MIN_POLYP, MAX_TRAIN, MIN_DETECT, TOP_GENES = 15, 100, 50, 30000, 0.001, 30
-SCORES = ["recon", "latent"]
+KNN, MIN_NORMAL, MIN_POLYP, MAX_TRAIN, MIN_DETECT, TOP_GENES, N_DRAWS = 15, 100, 50, 30000, 0.001, 30, 10
+SCORES = ["recon", "recon_cal", "latent"]
 
 
 def choose_genes(X, names, kind, rng):
-    if kind == "hvg":
+    """X is the training healthy cells for hvg/detected, all training-people cells for hvg_all/all."""
+    if kind in ("hvg", "hvg_all"):
         return pick_hvg(X, names, rng=rng)
     frac = np.asarray((X > 0).mean(0)).ravel()
     bad = np.asarray(names.str.startswith(("MT-", "RPL", "RPS")))
-    return np.where((frac >= MIN_DETECT) & ~bad)[0]
+    return np.where((frac >= (MIN_DETECT if kind == "detected" else 1e-12)) & ~bad)[0]
+
+
+def nb_deviance(x, mu, th):
+    t1 = torch.where(x > 0, x * torch.log(x / mu), torch.zeros_like(x))
+    t2 = (x + th) * torch.log((x + th) / (mu + th))
+    return (2 * (t1 - t2)).clamp(min=0)
 
 
 @torch.no_grad()
 def encode_and_deviance(model, adata):
-    """Posterior-mean latent and per-cell x per-gene NB deviance under the reconstruction."""
+    """Posterior-mean latent, per-cell x per-gene NB deviance under the reconstruction, the per-gene
+    deviance expected at the cell's depth, and the sd of the summed deviance (N_DRAWS NB draws)."""
     adata = model._validate_anndata(adata)
     mod = model.module
     mod.eval()
-    zs, devs = [], []
-    for t in model._make_data_loader(adata=adata, batch_size=1024):
+    zs, devs, exps, sds = [], [], [], []
+    for t in model._make_data_loader(adata=adata, batch_size=256):
         inf = dict(mod.inference(**mod._get_inference_input(t)))
         inf["z"] = inf["qz"].loc
         px = mod.generative(**mod._get_generative_input(t, inf))["px"]
         x = t["X"].to(px.mu.device)
         mu, th = px.mu, px.theta
-        t1 = torch.where(x > 0, x * torch.log(x / mu), torch.zeros_like(x))
-        t2 = (x + th) * torch.log((x + th) / (mu + th))
-        devs.append((2 * (t1 - t2)).clamp(min=0).cpu().numpy().astype(np.float32))
+        devs.append(nb_deviance(x, mu, th).cpu().numpy().astype(np.float32))
+        nb = NegativeBinomial(mu=mu, theta=th)
+        sims = [nb_deviance(nb.sample(), mu, th) for _ in range(N_DRAWS)]
+        exps.append(torch.stack(sims).mean(0).cpu().numpy().astype(np.float32))
+        sds.append(torch.stack([s.sum(1) for s in sims]).std(0).cpu().numpy())
         zs.append(inf["z"].cpu().numpy())
-    return np.concatenate(zs), np.concatenate(devs)
+    return np.concatenate(zs), np.concatenate(devs), np.concatenate(exps), np.concatenate(sds)
 
 
-def fold(X, names, train, test, kind, test_mode, rng):
-    gi = choose_genes(X[train], names, kind, rng)
+def fold(X, names, train, pool, test, kind, test_mode, rng):
+    gi = choose_genes(X[train if kind in ("hvg", "detected") else pool], names, kind, rng)
     a = counts_adata(X[train][:, gi], names[gi])
     scvi.model.SCVI.setup_anndata(a)
     m = scvi.model.SCVI(a, n_layers=2, n_latent=10, gene_likelihood="nb")
@@ -80,11 +99,12 @@ def fold(X, names, train, test, kind, test_mode, rng):
             enable_progress_bar=False)
     z_train = m.get_latent_representation()
     Xt = X[test][:, gi]
-    z, dev = encode_and_deviance(m, counts_adata(Xt, names[gi]))
+    z, dev, exp, sd = encode_and_deviance(m, counts_adata(Xt, names[gi]))
     tot = np.asarray(Xt.sum(1)).ravel()
     recon = dev.sum(1) / np.maximum(tot, 1)
+    recon_cal = (dev.sum(1) - exp.sum(1)) / np.maximum(sd, 1e-6)
     latent = NearestNeighbors(n_neighbors=KNN).fit(z_train).kneighbors(z)[0].mean(1)
-    return recon, latent, dev, names[gi], len(m.history["elbo_train"])
+    return recon, recon_cal, latent, dev - exp, names[gi], len(m.history["elbo_train"])
 
 
 def main(data_dir, cells_dir, out_dir, fig_dir, kind, test=False):
@@ -106,10 +126,12 @@ def main(data_dir, cells_dir, out_dir, fig_dir, kind, test=False):
             train = np.where((obs.route == "normal") & (obs.donor_id != p))[0]
             if len(train) > MAX_TRAIN:
                 train = np.sort(rng.choice(train, MAX_TRAIN, replace=False))
+            pool = np.where((obs.donor_id != p).to_numpy())[0]
             tix = np.where(obs.donor_id == p)[0]
-            recon, latent, dev, gnames, ep = fold(X, names, train, tix, kind, test, rng)
+            recon, recon_cal, latent, dev, gnames, ep = fold(X, names, train, pool, tix, kind, test, rng)
             c = obs.iloc[tix][["HTAN Specimen ID", "donor_id", "route", "Polyp_Type", "Cell_Type"]].copy()
-            c["object"], c["recon"], c["latent"] = obj, recon, latent
+            c["object"], c["recon"], c["recon_cal"], c["latent"] = obj, recon, recon_cal, latent
+            c["total_counts"] = np.asarray(X[tix].sum(1)).ravel()
             hn = (c.route == "normal").to_numpy()
             for s in SCORES:
                 ref = np.sort(c.loc[hn, s].to_numpy())
@@ -150,6 +172,10 @@ def main(data_dir, cells_dir, out_dir, fig_dir, kind, test=False):
               .join(pol.groupby(["route", "Cell_Type"]).size().rename("n")))
     states.to_csv(out_dir / f"recon_states{tag}.tsv", sep="\t")
     summarize(people, genes, states)
+    h = cells[cells.route == "normal"]
+    for s in SCORES:
+        print(f"healthy cells, Spearman({s}, total counts) =",
+              round(h[s].rank().corr(h.total_counts.rank()), 3))
     figure(people, cells, fig_dir, kind, tag)
 
 
@@ -172,10 +198,11 @@ def summarize(people, genes, states):
 
 def figure(people, cells, fig_dir, kind, tag):
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 13})
-    fig, axes = plt.subplots(1, 2, figsize=(15, 6), dpi=200, gridspec_kw={"width_ratios": [1, 1.4]})
+    fig, axes = plt.subplots(1, 2, figsize=(16, 6), dpi=200, gridspec_kw={"width_ratios": [1.3, 1.4]})
     ax = axes[0]
     jit = np.random.default_rng(SEED)
-    labels = {"recon": "reconstruction\nerror", "latent": "distance in\nhidden layer"}
+    labels = {"recon": "reconstruction\nerror (raw)", "recon_cal": "reconstruction\nerror (depth-calibrated)",
+              "latent": "distance in\nhidden layer"}
     for i, s in enumerate(SCORES):
         for j, route in enumerate(["conventional", "serrated"]):
             v = people.loc[people.route == route, f"auroc_{s}"]
@@ -195,11 +222,11 @@ def figure(people, cells, fig_dir, kind, tag):
     order = ["ABS", "GOB", "TAC", "STM", "CT", "TUF", "EE", "ASC", "SSC"]
     w = 0.38
     for j, route in enumerate(["conventional", "serrated"]):
-        med = pol[pol.route == route].groupby("Cell_Type").pct_own_healthy_recon.median().reindex(order)
+        med = pol[pol.route == route].groupby("Cell_Type").pct_own_healthy_recon_cal.median().reindex(order)
         ax.bar(np.arange(len(order)) + (j - 0.5) * w, med, w, color=ROUTE_COLOR[route], label=route)
     ax.axhline(0.5, color=MUTED, lw=1, ls="--")
     ax.set_xticks(range(len(order)), order)
-    ax.set_ylabel("median error, as share of own healthy cells below it")
+    ax.set_ylabel("median calibrated error, as share of own healthy below it")
     ax.set_title("Which polyp cells the healthy model cannot rebuild", color=INK, loc="left")
     style_axes(ax)
     fig.tight_layout()

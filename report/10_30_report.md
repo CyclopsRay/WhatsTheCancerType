@@ -103,3 +103,33 @@ their top 30 by deviance rise, polyp minus own healthy; `recon_genes_detected.ts
 | 3b | Stem vs mature scores | `fig14_stem_mature.png` |
 | 4 | Distance to the real polyp: unchanged vs flow + growth vs wrong route; 23 / 33 closer than unchanged, 25 / 33 right beats wrong | `derived/flow/flow_people.tsv` (10-23 report, job 338315) |
 | 5 | 4 Visium sections: annotation, marker call, polyp-only share with own vs other reference; AUC own / other 0.62/0.47, 0.66/0.54, 0.64/0.57, 0.85/0.92 | `derived/visium_mapping/props_*`, `mapping_summary.tsv` (10-23 report, job 338316) |
+
+## 2026-10-26 — Do polyp genes reach the HVG cut when genes are picked on all cells? (job 344258)
+
+`sbatch scripts/hvg_check_all.sh` → `derived/anomaly/hvg_check_all_{DIS,VAL}.tsv`. Gene ranks under
+three selections (MT-/RP- removed, ≤ 60k cells subsampled): healthy-only seurat (what
+`polyp_recon.py hvg` uses), and two label-free selections on all cells (healthy + polyp), seurat on
+log counts and analytic Pearson residuals. Genes = paired DE hits (padj < 0.05, |log2FC| > 1) from
+`derived/paired/de_{obj}_{route}_all.tsv`. Raw matrix: 33,703 genes (DIS, 63,480 cells; 48 %
+healthy) and 30,104 (VAL, 53,817 cells; 63 % healthy). `seurat_v3` was dropped (needs scikit-misc).
+
+Share of up-genes in the top 2,000 / top 5,000:
+
+| Object | Route (n up) | Healthy-only seurat | All cells, seurat | All cells, Pearson |
+|---|---|---|---|---|
+| DIS | conventional (506) | 19 % / 40 % | 27 % / 57 % | 19 % / 45 % |
+| DIS | serrated (483) | 23 % / 45 % | 27 % / 50 % | 26 % / 44 % |
+| VAL | conventional (786) | 18 % / 44 % | 20 % / 52 % | 17 % / 42 % |
+| VAL | serrated (504) | 24 % / 46 % | 26 % / 56 % | 23 % / 46 % |
+
+Rank of named genes (DIS; VAL in brackets), healthy-only → all-cells seurat:
+APCDD1 4,788 → 130 (16,109 → 120); NKD1 6,979 → 83; MMP7 10,068 → 51 (17,807 → 115);
+CLDN2 2,603 → 429 (14,975 → 460); TFF2 675 → 20. Pearson ranks are similar for these
+(70–500) and put abundant markers highest (TFF1 5, REG4 7, AQP8 27, CA1 52–59).
+
+- Pooling the cells rescues the strong genes that turn on in polyps. APCDD1, NKD1, MMP7 and CLDN2
+  move from rank 2,600–18,000 into the top 500.
+- It does not rescue the DE list as a whole. Only 17–27 % of up-genes make the top 2,000 under
+  any selection, and about half make the top 5,000. Of the up-genes silent in healthy cells
+  (< 1 % detected; 196–444 per list), 12–26 % make the top 2,000.
+- Pearson residuals are no better than seurat for up-genes. They favour abundant genes.

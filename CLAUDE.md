@@ -34,10 +34,28 @@ manually written submission. Assignment writing constraints are recorded in
   Order and outputs: [record 006](record/006_feasibility/README.md).
   Hypothesis checks: `sbatch scripts/hypothesis_checks.sh` (X1–X5), `sbatch scripts/pairing_benefit.sh`
   (X6) → `derived/hypothesis/`; step-4 matching `sbatch scripts/cell_matching.sh [--test]` →
-  `derived/cell_matching/`; label-free UMAP/PCA `sbatch scripts/label_free_view.sh` → `derived/label_free/`, `figures/fig10_*`; stem/mature scores `sbatch scripts/crypt_axis_scores.sh` (same dir); label check `scripts/marker_check.py PB_DIR OUT_DIR` (seconds); talk figures (fig8, fig11–14, fig17): `scripts/make_story_figures.py DERIVED figures`; progress-report figures (report_fig1–5): `scripts/make_report_figures.py DERIVED figures` (seconds); report PDF with figures: `/nfs-stor/$USER/venvs/hta11-doc/bin/python scripts/report_to_pdf.py presentation/progress_report/draft_v1.md presentation/progress_report/progress_report.pdf` (prints page count); person explorer page: `scripts/make_person_explorer.py DERIVED presentation/person_explorer/template.html OUT.html` → https://claude.ai/artifact/Xi6uWPxrpUKZcgz9LL3YDH;
+  `derived/cell_matching/`; label-free UMAP/PCA `sbatch scripts/label_free_view.sh` → `derived/label_free/`, `figures/fig10_*`; stem/mature scores `sbatch scripts/crypt_axis_scores.sh` (same dir); label check `scripts/marker_check.py PB_DIR OUT_DIR` (seconds); anomaly v2 `sbatch scripts/polyp_recon.sh {hvg,detected,hvg_all,all} [--test]` → `derived/anomaly/recon_*`, fig22; HVG reach check `sbatch scripts/hvg_check_all.sh`; person-corrected scArches query `sbatch scripts/polyp_query.sh {healthy,all} [--test]` → `derived/query/`; talk figures (fig8, fig11–14, fig17): `scripts/make_story_figures.py DERIVED figures`; progress-report figures (report_fig1–5): `scripts/make_report_figures.py DERIVED figures` (seconds); report PDF with figures: `/nfs-stor/$USER/venvs/hta11-doc/bin/python scripts/report_to_pdf.py presentation/progress_report/draft_v1.md presentation/progress_report/progress_report.pdf` (prints page count); person explorer page: `scripts/make_person_explorer.py DERIVED presentation/person_explorer/template.html OUT.html` → https://claude.ai/artifact/Xi6uWPxrpUKZcgz9LL3YDH;
   four next-step models (GPU, each takes `--test`): `sbatch scripts/person_free.sh` (fig18), `scripts/polyp_anomaly.sh` (fig19),
   `scripts/polyp_flow.sh` (fig20), `scripts/visium_mapping.sh` (fig21) → `derived/{person_free,anomaly,flow,visium_mapping}/`;
   H&E polyp panels (slide 2): `scripts/make_he_panels.py /nfs-stor/$USER/HTA11/data/osf_hftq2/ST_master figures` (seconds); add `/nfs-stor/$USER/HTA11/derived/visium/marker_calls_spots.tsv.gz` as a third argument for fig16 (route genes on the same slices).
+- Final sprint (2026-12-04; fig23–fig38; details and usage in `report/12_04_report.md`). `D` =
+  `/nfs-stor/$USER/HTA11/derived`. Core: `sbatch scripts/core_de.sh {pooled | lopo POOL | lopo DIS | mito} [--test]`,
+  `sbatch scripts/core_matching_null.sh [--test]`, `scripts/core_summary.py D`, `scripts/make_core_figures.py D figures`.
+  Detect: `sbatch scripts/detect_supervised.sh [--test]`, then `scripts/detect_{tables,conformal,genes}.py D D/detect`,
+  `scripts/make_detect_figures.py D/detect figures`. Predict: `sbatch scripts/predict_ladder.sh pca|scvi [--test]` (GPU),
+  `sbatch scripts/predict_direct.sh [--test]`, `scripts/predict_summary.py D/predict`, `scripts/make_predict_figures.py D/predict figures`.
+  Map: `sbatch scripts/map_analysis.sh [--test]`, `scripts/make_map_figures.py D/map figures`.
+  Extras: `sbatch scripts/extra_route_from_healthy.sh` (E1), `extra_spot_anomaly.sh` (E2), `scripts/extra_drivers.py` (F1, login node),
+  `sbatch scripts/extra_cancer_routes.sh {download|scrna|abnormal|visium|genes|mlh1|all}` (F2), `extra_neighbourhood.sh` (F3),
+  `extra_within_state.sh {de primary | cells | de trim | summary}` (F4); each has `scripts/make_extra_*_figure.py`.
+  Follow-up (fig39–41): `sbatch scripts/extra_drivers_expanded.sh [--test]` (G1; `extra_drivers_expanded.py access` re-probes Synapse anonymously),
+  `sbatch scripts/extra_progression.sh [--test]` (G2), `sbatch scripts/extra_regulators.sh [--test]` then `scripts/extra_regulators.py ora|summary D` (G3);
+  figures `scripts/make_extra_g{1,2,3}_figure.py` → `D/extra_g{1,2,3}/`.
+  Second follow-up (fig42–44; `report/12_11_report.md`): `sbatch scripts/extra_specimen_call.sh [--test]` (H1), `sbatch scripts/extra_histology.sh {portal | deseq [--test]}` (H2),
+  `sbatch scripts/extra_immune.sh [--test]` (H3); figures `scripts/make_extra_h{1,2,3}_figure.py` → `D/extra_h{1,2,3}/`.
+  Final report draft: `scripts/report_to_pdf.py presentation/final_paper/draft_v1.md presentation/final_paper/final_report_draft_v1.pdf` (8 pages) and the same for `supplement_v1.md`.
+  `ST_master` now also holds carcinoma captures: see KNOWLEDGE.md before rerunning the older Visium scripts.
+  Final report page: `presentation/final_report/index.html` (+ figure copies) → https://claude.ai/artifact/CqBeLodsiLGc3CZYRr7Q7f (publish from files; republish after edits).
 - Slides follow the global `slide-storytelling` skill (story order, plain words, gray term lines).
 - Project analysis env: `/nfs-stor/$USER/venvs/hta11` (scanpy + PyDESeq2 + gseapy). No R, no node.
   Exported specs and rebuild steps: [env/README.md](env/README.md); re-export after installing anything.

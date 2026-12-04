@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTA11 Final Sprint Results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
+<style>
+:root {
+  /* Layout idea: one calm reading column about 65 characters wide; tables and figures step out to 1100px. */
+  --bg: #ffffff;
+  --text: #1e2430;
+  --muted: #5a6373;
+  --rule: #d7dbe2;
+  --accent: #23539f;
+  --panel: #ffffff;
+  --font-body: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+:root {
+  /* Status chips (semantic) and the two route colours used in the figures. */
+  --ok: #1d6b3a; --ok-bg: #e3f2e8;
+  --part: #8a5a00; --part-bg: #fbf0d6;
+  --neg: #a1262a; --neg-bg: #fbe4e4;
+  --small: #4a3f9a; --small-bg: #ebe8fa;
+  --conv: #2a78d6; --serr: #e8692f;
+  --shade: #f3f5f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #14171c;
+    --text: #e3e6eb;
+    --muted: #a2aab7;
+    --rule: #343a45;
+    --accent: #8db4f0;
+    --panel: #ffffff;
+    --ok: #8fd6a6; --ok-bg: #173323;
+    --part: #f0c46b; --part-bg: #3a2d10;
+    --neg: #f29a9a; --neg-bg: #3d1a1b;
+    --small: #c0b6f5; --small-bg: #27224a;
+    --conv: #6fa6ec; --serr: #f08a58;
+    --shade: #1c2027;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14171c;
+  --text: #e3e6eb;
+  --muted: #a2aab7;
+  --rule: #343a45;
+  --accent: #8db4f0;
+  --panel: #ffffff;
+  --ok: #8fd6a6; --ok-bg: #173323;
+  --part: #f0c46b; --part-bg: #3a2d10;
+  --neg: #f29a9a; --neg-bg: #3d1a1b;
+  --small: #c0b6f5; --small-bg: #27224a;
+  --conv: #6fa6ec; --serr: #f08a58;
+  --shade: #1c2027;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+}
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px max(16px, 4vw) 80px;
+}
+p, ul, ol, h1, h2, h3, h4, .lede, dl { max-width: 65ch; }
+h1, h2, h3, h4 { text-wrap: balance; line-height: 1.25; }
+h1 { font-size: 2rem; font-weight: 600; margin: 0 0 0.3em; letter-spacing: -0.01em; }
+h2 {
+  font-size: 1.5rem; font-weight: 600;
+  margin: 2.8em 0 0.6em; padding-top: 0.9em;
+  border-top: 1px solid var(--rule);
+}
+h3 { font-size: 1.2rem; font-weight: 600; margin: 2.2em 0 0.5em; }
+h4 { font-size: 1rem; font-weight: 600; margin: 1.4em 0 0.3em; }
+p { margin: 0 0 1em; }
+ul, ol { padding-left: 1.3em; margin: 0 0 1em; }
+li { margin: 0.25em 0; }
+a { color: var(--accent); text-underline-offset: 2px; }
+code {
+  font-family: var(--font-mono); font-size: 0.86em;
+  background: var(--shade); padding: 0.05em 0.3em; border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+.meta { color: var(--muted); margin: 0 0 1.4em; }
+.lede { font-size: 1.06rem; }
+.muted { color: var(--muted); }
+.q { font-weight: 500; }
+
+nav.toc { margin: 1.6em 0 0; }
+nav.toc h2 { border: 0; margin: 0 0 0.4em; padding: 0; font-size: 1rem; }
+nav.toc ol { columns: 2 16em; column-gap: 2em; margin: 0; }
+
+.table-wrap { overflow-x: auto; margin: 0.6em 0 1.4em; max-width: 100%; }
+table {
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  min-width: 100%;
+}
+.table-wrap.narrow table { min-width: 0; }
+th, td {
+  text-align: left; vertical-align: top;
+  padding: 0.45em 0.7em 0.45em 0;
+  border-bottom: 1px solid var(--rule);
+}
+th { font-weight: 600; color: var(--muted); font-size: 0.85rem; border-bottom: 1.5px solid var(--text); }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 1.5px solid var(--text); }
+caption { text-align: left; color: var(--muted); font-size: 0.85rem; padding-bottom: 0.4em; caption-side: top; }
+
+.chip {
+  display: inline-block; white-space: nowrap;
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.01em;
+  padding: 0.12em 0.6em; border-radius: 999px;
+  border: 1px solid currentColor;
+}
+.chip-ok { color: var(--ok); background: var(--ok-bg); }
+.chip-part { color: var(--part); background: var(--part-bg); }
+.chip-neg { color: var(--neg); background: var(--neg-bg); }
+.chip-small { color: var(--small); background: var(--small-bg); }
+h2 .chip, h3 .chip { vertical-align: 0.2em; margin-left: 0.4em; }
+
+.route-conv { color: var(--conv); font-weight: 600; }
+.route-serr { color: var(--serr); font-weight: 600; }
+
+figure { margin: 1.6em 0 2em; }
+figure .panel {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 10px;
+}
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figure.tall .panel { max-width: 760px; }
+figcaption { color: var(--muted); font-size: 0.92rem; margin-top: 0.6em; max-width: 80ch; }
+figcaption b { color: var(--text); font-weight: 600; }
+
+.verdict {
+  display: grid; gap: 0 2.5em;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  margin: 0.4em 0 1em;
+}
+.verdict h4 { margin-top: 0.6em; }
+.verdict ul { margin-bottom: 0.4em; }
+
+.keylist li { margin: 0.35em 0; }
+footer { margin-top: 4em; color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--rule); padding-top: 1em; }
+
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; }
+  table { font-size: 0.85rem; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+<h1>What we did for the final, and what came out</h1>
+<p class="meta">HTA11 course project. One-day sprint on 2026-12-04: ten experiment groups, then two follow-up rounds of three (G1 to G3, H1 to H3). Numbers for H1 to H3 are in <code>report/12_11_report.md</code>. Every number on this page comes from <code>report/12_04_report.md</code>; plans and decisions are in <code>report/12_04_record.md</code>.</p>
+
+<p class="lede">We read each colon polyp against the same person's healthy lining. Polyps take one of two routes. Conventional adenomas (TA, TVA) gain a new cell type, the adenoma-specific cell (ASC). Serrated lesions (SSL, HP) gain a different new cell type, the serrated-specific cell (SSC). The data are single-cell RNA from two cohorts, DIS (discovery) and VAL (validation). 33 people have both a polyp and healthy lining, and one of them (HTA11_6801) has a polyp of each route. That gives 19 conventional and 15 serrated people in the paired gene fit, and 33 person × route held-out tests (18 conventional, 15 serrated) in the models. Seven Visium tissue sections cover the polyps of six of these people.</p>
+
+<p>The progress report told a three-step story: <b>Detect</b> polyp cells with a model of healthy lining, <b>Predict</b> the polyp from the healthy lining, and <b>Map</b> the polyp in tissue. This sprint finished those three steps, checked the gene-level backbone (<b>Core</b>), and ran six extra experiments. Chen et al. 2021 already described the two routes (ASC from crypt stem cells, SSC from mature cells by gastric-type change) and a cytotoxic immune setting around serrated polyps. Heiser et al. 2023 already linked MSI cancers to the serrated route. Where our results agree with them, this page calls them confirmations.</p>
+
+<p class="muted">Colours in the figures: <span class="route-conv">blue = conventional</span>, <span class="route-serr">orange = serrated</span>.</p>
+
+<nav class="toc" aria-label="Contents">
+<h2>Contents</h2>
+<ol>
+<li><a href="#summary">Scoreboard</a></li>
+<li><a href="#goals">How the goals were valued</a></li>
+<li><a href="#core">Core: the gene sets</a></li>
+<li><a href="#detect">Detect</a></li>
+<li><a href="#predict">Predict</a></li>
+<li><a href="#map">Map</a></li>
+<li><a href="#extras">Extra experiments (E1, E2, F1 to F4)</a></li>
+<li><a href="#followup">Follow-up round (G1 to G3)</a></li>
+<li><a href="#followup2">Second follow-up round (H1 to H3)</a></li>
+<li><a href="#final">What this means for the final</a></li>
+<li><a href="#scripts">Scripts and where the numbers live</a></li>
+</ol>
+</nav>
+</header>
+
+<section id="summary">
+<h2>Scoreboard</h2>
+<p>One row per experiment group. The status says how far the answer can be trusted.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Group</th><th>Question</th><th>Answer</th><th>Status</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#core">Core</a></td><td>Do the shared and route-specific gene sets hold with both cohorts pooled and with one person left out at a time?</td><td>Yes for the pooled sets: 358 shared, 211 conventional-only, 155 serrated-only; 214 / 105 / 80 survive every drop. The DIS-only route-specific sets (53 / 68) do not.</td><td><span class="chip chip-ok">holds</span></td></tr>
+<tr><td><a href="#detect">Detect</a></td><td>Can a score built from healthy lining pick out polyp cells without labels?</td><td>Yes, when the reference is the person's own healthy cells: median AUROC 0.95 / 0.90, level with a classifier that uses labels. Part of any such AUROC is a specimen effect.</td><td><span class="chip chip-ok">holds</span></td></tr>
+<tr><td><a href="#predict">Predict</a></td><td>Does a person's healthy lining add information about their polyp beyond other people's polyps?</td><td>Only a little. Carrying about 40 % of the person's offset into others' polyps wins 23 / 33 (exploratory). How the polyp changes is not predicted.</td><td><span class="chip chip-part">only a little</span></td></tr>
+<tr><td><a href="#map">Map</a></td><td>Do tissue spots show the polyp's route and outline?</td><td>Route 7 / 7 by marker genes. Outline only partly: own-reference purity AUC 0.62–0.85. No single best signal and no field effect.</td><td><span class="chip chip-part">partly</span></td></tr>
+<tr><td><a href="#e1">E1</a></td><td>Does the healthy lining alone tell which route the polyp took?</td><td>No. The four primary models score AUROC 0.35–0.55 and none beats its null. Site does not tell the route either.</td><td><span class="chip chip-neg">negative</span></td></tr>
+<tr><td><a href="#e2">E2</a></td><td>Can a healthy-only anomaly score find the polyp on Visium spots?</td><td>No. Primary scores give AUC 0.38–0.53. Even a reference of the section's own normal spots fails on 3 of 4 sections.</td><td><span class="chip chip-neg">negative</span></td></tr>
+<tr><td><a href="#f1">F1</a></td><td>Do driver mutations match the route?</td><td>Yes: APC or CTNNB1 in 4 / 4 conventional and 0 / 3 serrated people (p = 0.029); BRAF V600E only in a serrated person. Seven people in total.</td><td><span class="chip chip-small">confirmed, small n</span></td></tr>
+<tr><td><a href="#f2">F2</a></td><td>Do carcinomas resemble one of the polyp routes?</td><td>Yes in tissue: all 11 MSS people score more conventional than all 9 MSI people (AUROC 1.00). This confirms Chen 2021 and Heiser 2023.</td><td><span class="chip chip-ok">confirmed</span></td></tr>
+<tr><td><a href="#f3">F3</a></td><td>Are serrated polyps more cytotoxic than the person's own lining?</td><td>In direction: cytotoxic transcripts up in 13 / 15 serrated vs 10 / 19 conventional people. No route difference survives correction, and the signal may be ambient RNA.</td><td><span class="chip chip-part">partly</span></td></tr>
+<tr><td><a href="#f4">F4</a></td><td>Is the route signal only the new cells, or do ordinary cells change too?</td><td>Ordinary cells change too. About half the whole-specimen change is cell mix (0.46 / 0.48). Of 30 published programmes, only the gastric one (P11) splits the routes.</td><td><span class="chip chip-ok">holds</span></td></tr>
+<tr><td><a href="#g1">G1</a></td><td>Do driver mutations follow the route on more people, and beyond MSS / MSI status?</td><td>The larger exome set could not be reached without a login. In 20 carcinoma people, the only 2 MSI cancers with APC truncations are the 2 most conventional-looking MSI cancers. BRAF / RNF43 adds nothing beyond MSI.</td><td><span class="chip chip-small">partly, small n</span></td></tr>
+<tr><td><a href="#g2">G2</a></td><td>Which polyp genes keep changing into carcinoma?</td><td>Shared genes do: 50 / 267 continue in MSS carcinoma (18.7 % vs 8.5 % for random genes). Conventional-only genes, Wnt targets included, stay at polyp level. Only 5 MSS and 2 MSI tumours.</td><td><span class="chip chip-part">partly</span></td></tr>
+<tr><td><a href="#g3">G3</a></td><td>Which regulators and pathways sit behind the gene sets?</td><td>Conventional: Wnt / β-catenin–TCF, as in the textbook. Serrated: NF-κB, AP-1 and cholesterol programmes plus gastric regulators; interferon is not significant. MYC targets go down, not up.</td><td><span class="chip chip-ok">holds</span></td></tr>
+<tr><td><a href="#h1">H1</a></td><td>Per biopsy, not per cell: is it a polyp, and which route?</td><td>One biopsy against other people's healthy cells: specimen AUROC 0.88; route 29 / 35. The person's own reference does not help once the healthy comparison is fair (0.77). Polyps with under 5 % new cells are missed.</td><td><span class="chip chip-part">partly</span></td></tr>
+<tr><td><a href="#h2">H2</a></td><td>Does the change scale with how advanced the polyp is?</td><td>In conventional polyps it grows with size (ρ 0.61–0.74), mostly through the share of adenoma cells. No signal in serrated polyps. No grade is recorded.</td><td><span class="chip chip-part">partly</span></td></tr>
+<tr><td><a href="#h3">H3</a></td><td>Is the serrated cytotoxic signal real?</td><td>The epithelial signal is T-cell RNA, not epithelial expression. Inside T/NK cells no cytotoxic shift is shown; serrated leans to more CD8 cells and exhaustion markers (6 / 6, not significant after correction).</td><td><span class="chip chip-part">partly</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="goals">
+<h2>How the three goals were valued, and what the run changed</h2>
+<p>Before the run, the coordinator ranked the goals as follows (record, section Final sprint plan).</p>
+<ul class="keylist">
+<li><b>Detect: highest value, closest to done.</b> It was the only step with a positive held-out result and a biological reading (rebuild error finds ASC, hidden-layer distance finds SSC). It lacked a final score, calibration, a fair benchmark and a gene list.</li>
+<li><b>Predict: most interesting, weakest evidence.</b> The flow lost to other people's polyps (8 / 33). The goal became one plain question: does the person's healthy lining add anything beyond the population average? A clean no with a proper null counts as a result.</li>
+<li><b>Map: a validation step, limited by data.</b> 7 sections, 4 with healthy spots, 2 where healthy lining touches the polyp. Realistic goal: route 7 / 7 and purity against the pathologist's outline, with the section as the unit. No field-effect claim.</li>
+<li><b>Core: the backbone under all three.</b> Cheap robustness checks that make the final defensible.</li>
+</ul>
+<p>What the run changed:</p>
+<ul class="keylist">
+<li><b>Detect</b> stays the strongest. Its gain comes from using the person's own healthy cells as the reference, and a plain PCA with that reference already gets most of it. Two healthy specimens of one person also separate, so polyp-vs-healthy AUROCs have a floor of about 0.6 to 0.74. Only the new-cell AUROC is free of this.</li>
+<li><b>Predict</b> has its honest answer: only a little. The lining carries the person's baseline. It does not predict how the polyp changes.</li>
+<li><b>Map</b> works as validation: route calls hold, the outline is drawn only partly, no signal is best everywhere, and nothing supports a field effect.</li>
+<li><b>Core</b> corrects the progress report: use the pooled gene sets (358 / 211 / 155). The DIS-only route-specific sets (53 / 68) shown in the progress report do not survive leaving one person out.</li>
+</ul>
+</section>
+
+<!-- ============================ CORE ============================ -->
+<section id="core">
+<h2>Core: are the gene sets solid? <span class="chip chip-ok">holds</span></h2>
+<p class="q">Question: do the shared and route-specific gene sets hold when both cohorts are pooled, when one person is dropped, and when serrated polyps are split into HP and SSL? Do the cell matches beat shuffled controls?</p>
+<p>We fitted one paired model over DIS and VAL together (C1): each person's polyp against their own healthy lining, 19 conventional and 15 serrated people. A gene is a hit when its adjusted p-value (padj, corrected for testing many genes) is below 0.05 and it changes more than two-fold. Shared genes are hits in both routes with the same sign; route-specific genes are hits in one route and differ significantly between routes. We then dropped each person in turn and refitted (C2, leave one person out). Overlap between two gene sets is the Jaccard index: genes in both divided by genes in either, 1 = identical. C3 refitted HP and SSL separately. C4 tested the earlier cell matches against 1,000 shuffles per person.</p>
+
+<div class="table-wrap">
+<table>
+<caption>Key numbers (source: Core C1–C4 sections of the report)</caption>
+<thead><tr><th>Measure</th><th class="num">Conventional</th><th class="num">Serrated</th></tr></thead>
+<tbody>
+<tr><td>Hits, pooled fit (DIS-only fit)</td><td class="num">1,122 (727)</td><td class="num">846 (646)</td></tr>
+<tr><td>Hits kept in every leave-one-out refit, pooled</td><td class="num">745 (66 %)</td><td class="num">541 (64 %)</td></tr>
+<tr><td>Hallmark Wnt/β-catenin, pooled NES / FDR</td><td class="num">+1.96 / &lt;0.001</td><td class="num">−1.35 / 0.050</td></tr>
+<tr><td>Hallmark TNF-α via NF-κB, pooled NES / FDR</td><td class="num">−1.27 / 0.088</td><td class="num">+1.98 / &lt;0.001</td></tr>
+<tr><td>Cell match: new cell lands on</td><td class="num">ASC → STM 11 / 14</td><td class="num">SSC → ABS 9 / 10</td></tr>
+<tr><td>Same, label-shuffle null mean / random-polyp-cell null mean</td><td class="num">2.4 / 6.2</td><td class="num">1.4 / 1.9</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="table-wrap narrow">
+<table>
+<caption>Gene sets: size, and how many survive every person-drop</caption>
+<thead><tr><th>Set</th><th class="num">DIS only</th><th class="num">Pooled</th><th class="num">Pooled core (in every drop)</th><th class="num">Median Jaccard per drop, pooled / DIS</th></tr></thead>
+<tbody>
+<tr><td>shared</td><td class="num">224</td><td class="num">358</td><td class="num">214</td><td class="num">0.93 / 0.85</td></tr>
+<tr><td>conventional-only</td><td class="num">53</td><td class="num">211</td><td class="num">105</td><td class="num">0.81 / 0.65</td></tr>
+<tr><td>serrated-only</td><td class="num">68</td><td class="num">155</td><td class="num">80</td><td class="num">0.88 / 0.62</td></tr>
+</tbody>
+</table>
+</div>
+
+<figure>
+<div class="panel"><img src="fig30_core_pooled.png" width="2319" height="1035" alt="Three panels: gene set sizes per fit, a scatter of conventional against serrated fold changes in the pooled fit, and where the DIS-only sets land in the pooled fit."></div>
+<figcaption><b>Figure 30. Pooling DIS and VAL.</b> (a) Size of the shared, conventional-only and serrated-only sets in DIS, VAL and the pooled fit. (b) Pooled fit: each dot is a gene, x = change in conventional polyps, y = change in serrated polyps (log2 fold, polyp vs own healthy). Wnt targets (APCDD1, NKD1, ASCL2, AXIN2, LGR5) sit on the x-axis; gastric genes (TFF1, TFF2, CTSE, ANXA10) sit on the y-axis; shared genes (MUC5AC, REG4 up, AQP8, CLCA4 down) lie along the diagonal. (c) Where the DIS-only sets go in the pooled fit: 191 of 224 shared, 44 of 53 conventional-only and 56 of 68 serrated-only genes keep their category.</figcaption>
+</figure>
+
+<figure>
+<div class="panel"><img src="fig31_core_stability.png" width="2254" height="1495" alt="Leave-one-person-out Jaccard per gene set for pooled and DIS-only fits, core set sizes, SSL versus HP fold changes, per-subtype survival of pooled sets, and SSC share change by subtype."></div>
+<figcaption><b>Figure 31. Stability and the HP / SSL split.</b> (a) One dot per dropped person: overlap (Jaccard) of the refitted set with the all-people set. Pooled sets keep medians of 0.81 to 0.93; the DIS-only route-specific sets drop to 0.38 and 0.27 when HTA11_411 is removed. (b) Pooled set sizes with all people (light) and the genes kept in all 33 drops (dark). (c) SSL-only vs HP-only fold changes on 716 serrated hits, r = 0.88. (d) Share of each pooled set that keeps its category when SSL or HP replaces pooled serrated; ticks show the share still larger in its own route. (e) Change in SSC share, polyp minus own healthy, per person: SSL median 15, HP median 21 percentage points.</figcaption>
+</figure>
+
+<figure>
+<div class="panel"><img src="fig32_matching_null.png" width="2290" height="1300" alt="Null distributions for the ASC to STM and SSC to ABS match counts with observed values, and per-person enrichment with bootstrap ranges."></div>
+<figcaption><b>Figure 32. Cell matches against two nulls.</b> (a, c) How many people's new cells best match the healthy state, under 1,000 shuffles of the healthy labels (gray) or random groups of the same person's polyp cells (outline). The coloured line is the observed count: 11 / 14 and 9 / 10. (b, d) Per person, enrichment of the new cells on healthy STM or ABS (1 = as expected from its share), with bootstrap 95 % range; dash = random polyp cells, × = rest of the polyp. ASC enrichment is large (1.7 to 9.4); SSC enrichment is small (1.1 to 1.4). The open circle is HTA11_8920, whose SSC best match is STM.</figcaption>
+</figure>
+
+<div class="verdict">
+<div>
+<h4>What holds</h4>
+<ul>
+<li>The pooled split is stable: median Jaccard 0.81–0.93, and 214 / 105 / 80 genes stay in their set whatever person is dropped.</li>
+<li>Every named textbook gene stays a hit in every refit. LGR5, CTSE and MUC17 move into their expected route-specific category.</li>
+<li>Wnt is up only in conventional polyps, TNF-α and inflammatory response only in serrated, oxidative phosphorylation down in both (pooled FDR &lt; 0.001).</li>
+<li>HP and SSL share one serrated programme: 0 of 16,728 genes differ, and HP carries as many new SSC as SSL (median +21 vs +15 points).</li>
+<li>ASC look most like the person's own healthy stem cells in 11 / 11 people where STM can be tested, beating both nulls (p = 3 × 10⁻⁸ and 1 × 10⁻⁶).</li>
+<li>Removing high-mitochondrial cells changes DIS hits about as much as dropping one person (Jaccard 0.77–0.80), with no sign changes.</li>
+</ul>
+</div>
+<div>
+<h4>What does not</h4>
+<ul>
+<li><b>Correction to the progress report:</b> the DIS-only route-specific sets (53 / 68) are fragile. Only 14 and 12 genes survive every drop, and dropping HTA11_411 cuts them to 23 and 21. Quote the pooled sets instead.</li>
+<li>SSC → ABS beats the nulls only because the nulls sit near 1.0. The resemblance is small (enrichment 1.1–1.4).</li>
+<li>Two people with two polyps each (HTA11_8622, HTA11_6818) weigh double and are the most influential. The fit is not one person, one vote.</li>
+<li>Proliferation (E2F, Myc) falls in SSL but not HP. With 6 / 9 people and site confounded, this is a lead only.</li>
+<li>The DIS-only conventional inflammatory-response call (FDR 0.035) does not hold in the pooled fit (0.19).</li>
+<li>Matches are resemblance in expression space. They say nothing about lineage.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ============================ DETECT ============================ -->
+<section id="detect">
+<h2>Detect: find polyp cells with a model of healthy lining <span class="chip chip-ok">holds</span></h2>
+<p class="q">Question: can a score built from healthy lining pick out a person's polyp cells, and the new cells inside the polyp, without cell labels?</p>
+<p>All tests leave one person out: the model never saw the person it scores. We report AUROC, the chance that a random polyp cell scores higher than a random healthy cell (chance 0.5, perfect 1.0). D1 put about 30 scores from six finished runs in one table. An own reference means the score is a distance to the person's own healthy cells. D2 turned the best score into a per-cell p-value against half of the person's own healthy cells and flagged cells at a false discovery rate (FDR) of 10 %, meaning about one in ten flagged cells may be healthy. D3 added two benchmarks: plain PCA with nearest neighbours, and a classifier trained on labelled cells of other people. D4 listed the genes the healthy model cannot rebuild.</p>
+
+<div class="table-wrap">
+<table>
+<caption>Polyp vs the same person's healthy cells, median AUROC (people above 0.7)</caption>
+<thead><tr><th>Score</th><th>Reference</th><th class="num">Conventional</th><th class="num">Serrated</th></tr></thead>
+<tbody>
+<tr><td>10-23 PCA nearest neighbours</td><td>other people</td><td class="num">0.69 (8/18)</td><td class="num">0.78 (8/15)</td></tr>
+<tr><td>Rebuild models of other people's healthy cells, four runs</td><td>other people</td><td class="num">0.62–0.79</td><td class="num">0.49–0.73</td></tr>
+<tr><td>PCA distance</td><td>own</td><td class="num">0.84 (15/18)</td><td class="num">0.87 (11/15)</td></tr>
+<tr><td>VAE rebuild error (healthy-only model)</td><td>own</td><td class="num">0.85 (14/18)</td><td class="num">0.89 (12/15)</td></tr>
+<tr><td>VAE all-cell query distance</td><td>own</td><td class="num">0.95 (16/18)</td><td class="num">0.90 (13/15)</td></tr>
+<tr><td>Classifier (uses labels)</td><td>none</td><td class="num">0.94 (14/18)</td><td class="num">0.92 (13/15)</td></tr>
+<tr><td>Floor: two healthy specimens of one person</td><td>all scores</td><td class="num" colspan="2">median 0.55–0.67; PCA control 0.74</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="table-wrap narrow">
+<table>
+<caption>New cells vs other polyp cells (within one specimen, so free of the specimen effect)</caption>
+<thead><tr><th>Score</th><th class="num">ASC</th><th class="num">SSC</th></tr></thead>
+<tbody>
+<tr><td>Depth-adjusted rebuild error</td><td class="num">0.76–0.80</td><td class="num">0.42–0.53</td></tr>
+<tr><td>Hidden-layer distance</td><td class="num">0.57–0.69</td><td class="num">0.81–0.89</td></tr>
+<tr><td>PCA nearest neighbours (D3)</td><td class="num">0.75</td><td class="num">0.84</td></tr>
+<tr><td>Classifier (labels)</td><td class="num">0.72</td><td class="num">0.91</td></tr>
+</tbody>
+</table>
+</div>
+
+<ul class="keylist">
+<li><b>Flagging at FDR 10 %</b> (VAE error, own reference): median 59 % of ASC and 95 % of SSC flagged; 3–4 % of held-out healthy cells flagged. Nothing is flagged in 6 / 18 conventional and 3 / 15 serrated tests.</li>
+<li><b>Transfer</b> from a DIS-trained model to VAL people stays within about ±0.05 of leave-one-out (e.g. 0.96 / 0.88 vs 0.91 / 0.89).</li>
+<li><b>Genes</b>: 32–42 % (conventional) and 55–59 % (serrated) of a person's top-30 unrebuilt genes are DE hits in the other cohort, against 3–9 % expected by chance.</li>
+</ul>
+
+<figure>
+<div class="panel"><img src="fig23_detect_benchmark.png" width="3740" height="1364" alt="AUROC per person for seven scores, polyp versus own healthy cells on the left and new cells versus other polyp cells on the right."></div>
+<figcaption><b>Figure 23. Benchmark.</b> One dot per person (blue conventional, orange serrated), bar = median. Left: polyp vs the same person's healthy cells. The shaded band shows how well scores separate two healthy samples of one person (median 0.60 in this panel), so it marks the practical floor. Scores with an own reference sit clearly above it and reach the classifier on the right of the divider. Right: new cells (ASC or SSC) vs other polyp cells. SSC is easier to pick out than ASC for every score; the classifier is best for SSC (0.91) and not for ASC (0.72). The depth-adjusted error, best for ASC (0.76–0.80), is in the table above and not drawn here.</figcaption>
+</figure>
+
+<figure>
+<div class="panel"><img src="fig24_detect_fdr.png" width="3520" height="1320" alt="Share of cells flagged at FDR 10 percent per person for held-out healthy, other polyp and new cells, and a bar chart of new cells flagged per score."></div>
+<figcaption><b>Figure 24. Flagging cells at FDR 10 %.</b> Left: VAE error with own reference. Held-out healthy cells (gray) stay under the dashed 10 % line; new cells are flagged most (median 0.59 ASC, 0.95 SSC). Right: median share of new cells flagged by each score; gray numbers under the bars are the share of held-out healthy cells flagged. The distance scores flag nothing on their own (0.00); combining them with the error lowers it (0.55 / 0.92). The all-cell model flags the most (0.92 / 0.97).</figcaption>
+</figure>
+
+<figure>
+<div class="panel"><img src="fig25_detect_genes.png" width="3740" height="1584" alt="Genes most often in a person's top 30 unrebuilt genes for each route, and the share of those genes that are DE hits in the other cohort for each ranking."></div>
+<figcaption><b>Figure 25. Genes the healthy model cannot rebuild.</b> Left and middle: how many people have each gene in their top 30 (filled = paired-DE hit, outline = not a hit, gray = ambient, housekeeping or unnamed). Conventional lists carry Wnt targets (NKD1); serrated lists carry gastric genes (TFF1, MUC5AC, CTSE, AQP5). Right: share of a person's top genes that are DE hits in the other cohort; the black tick is the random rate. A plain per-person fold change does at least as well as the VAE.</figcaption>
+</figure>
+
+<div class="verdict">
+<div>
+<h4>What holds</h4>
+<ul>
+<li>The person's own healthy cells are what make detection work. PCA with an own reference already reaches 0.84 / 0.87 and beats the other-people PCA in 18 / 18 and 12 / 15 tests.</li>
+<li>The best label-free score (0.95 / 0.90) matches the supervised classifier (0.94 / 0.92) with no significant difference.</li>
+<li>The two-score split from the progress report holds in all gene sets: rebuild error finds ASC, hidden-layer distance finds SSC.</li>
+<li>Per-cell p-values from own healthy cells are valid: healthy cells are flagged at or below the nominal rate in every configuration.</li>
+<li>The unrebuilt genes recover the paired-DE biology without labels: Wnt targets for conventional, gastric genes for serrated.</li>
+</ul>
+</div>
+<div>
+<h4>What does not</h4>
+<ul>
+<li><b>Specimen effect.</b> Each specimen is its own processing batch. Every score separates two healthy specimens of one person (median 0.55–0.67; 0.74 in a cleaner PCA control). Read polyp AUROCs against that floor.</li>
+<li>Models of other people's healthy cells stay weak (0.62–0.79 / 0.49–0.73).</li>
+<li>The best score was picked after the fact from about 30. The top <code>query all</code> model also saw unlabelled polyp cells, including the person's own.</li>
+<li>Flagging is all-or-nothing per person: some polyps get zero flags. Combining error and distance does not help.</li>
+<li>A specimen-level call also calls a second healthy specimen in 7 / 17 people, so it is not specific.</li>
+<li>The VAE gene list adds nothing over a per-person fold change (0.50 / 0.57 vs 0.32–0.42 / 0.55–0.59). LINC00486 and ID1 rank high but are not DE hits.</li>
+<li>For new cells, PCA is as good as the VAE (p = 0.12 for ASC, p = 0.34 for SSC).</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ============================ PREDICT ============================ -->
+<section id="predict">
+<h2>Predict: does the healthy lining tell us about the polyp? <span class="chip chip-part">only a little</span></h2>
+<p class="q">Question: does a person's own healthy lining add information about their polyp beyond the average polyp of other people?</p>
+<p>P1 built a ladder of predictors in gene space (PCA), each started from the person's healthy cells, and scored each by energy distance to the real polyp cells (lower = closer). Four people were held out per fold. Each predictor was compared with the population (other people's polyps) and with the same predictor started from another held-out person (a swap). P2 repeated this in a person-corrected scVI space. P3 gave the flow the person's healthy cell mix. P4 skipped the flow: ridge regression from healthy pseudobulk features to the polyp, tested against 500 shuffled healthy-polyp pairings. Skill above 0 means it beats the population mean.</p>
+
+<div class="table-wrap">
+<table>
+<caption>Key numbers (33 person × route tests)</caption>
+<thead><tr><th>Measure</th><th class="num">Result</th></tr></thead>
+<tbody>
+<tr><td>Own healthy lining closer to own polyp than a swapped person's lining (gene space / scVI)</td><td class="num">27 / 33, 24 / 33</td></tr>
+<tr><td>Others' polyps + about 40 % of own offset beats population, gene space (median distance 0.187 vs 0.209)</td><td class="num">23 / 33, p = 0.035</td></tr>
+<tr><td>Same rung at pseudobulk level</td><td class="num">24 / 33, p = 0.014</td></tr>
+<tr><td>Same rung, polyps with ≥ 5 % new cells / &lt; 5 % new cells</td><td class="num">15 / 25 (p = 0.42) / 8 / 8</td></tr>
+<tr><td>Share of offset carried (λ), gene space / scVI</td><td class="num">0.40 / 0.11</td></tr>
+<tr><td>Flow beats population; conditioned flow</td><td class="num">12 / 33; 11 / 33</td></tr>
+<tr><td>P4 skill, conventional polyp profile (people closer)</td><td class="num">0.156, p = 0.002 (11 / 18)</td></tr>
+<tr><td>P4 skill, serrated polyp profile</td><td class="num">−0.033, p = 0.52</td></tr>
+<tr><td>P4 skill, polyp − healthy shift, conventional / serrated</td><td class="num">0.003 (p 0.53) / −0.021 (p 0.78)</td></tr>
+<tr><td>P4 skill, new-cell share, conventional / serrated</td><td class="num">0.161 (p 0.050) / −0.311 (p 0.33)</td></tr>
+</tbody>
+</table>
+</div>
+
+<figure>
+<div class="panel"><img src="fig26_predict_ladder.png" width="3800" height="2240" alt="Six panels: distance to the real polyp relative to other people's polyps for six predictors, own start versus swapped start, and predicted versus real new-cell share, in gene space and in scVI space."></div>
+<figcaption><b>Figure 26. The predictor ladder.</b> Top row gene space, bottom row person-corrected scVI. (a, d) Distance to the real polyp relative to other people's polyps (log2); below 0 = closer; numbers on top = people below 0. Only others' polyps + part offset passes half in gene space (23 / 33). (b, e) Own start vs a swapped person's start; below 0 = the own lining does better. In gene space the own start wins for every rung (25–28 / 33) except the plain flow (20 / 33); in scVI the part-offset rung loses that advantage (16 / 33). (c, f) Predicted vs real new-cell share; open = flow, filled = flow given the own lining. Neither follows the diagonal.</figcaption>
+</figure>
+
+<figure>
+<div class="panel"><img src="fig27_predict_direct.png" width="3800" height="1200" alt="Predicted versus real new-cell share, skill bars per target with permutation thresholds, and a pseudobulk ladder of four predictors."></div>
+<figcaption><b>Figure 27. Direct test without a flow (pseudobulk, leave one person out).</b> (a) New-cell share predicted from the healthy lining (filled) and by others' average (open) against the real share. (b) Skill per target; the black line is the 95th percentile of 500 shuffled pairings and the number is the p-value. Only the conventional polyp profile clears its line clearly (p = 0.002). The polyp − healthy shift, overall or inside ABS, GOB and TAC, does not. (c) Pseudobulk ladder: others' polyps + part of the own offset wins 24 / 33; the same with another person's offset wins 5 / 33.</figcaption>
+</figure>
+
+<div class="verdict">
+<div>
+<h4>What holds</h4>
+<ul>
+<li>The healthy lining carries information specific to the person: the own start beats a swapped start (27 / 33 in gene space).</li>
+<li>A polyp keeps about 40 % of its person's healthy offset. Adding that share to others' polyps is the only predictor that beats them, in gene space and again at pseudobulk level (23 / 33 and 24 / 33).</li>
+<li>The conventional polyp profile is partly predictable from the lining (skill 0.16, p = 0.002).</li>
+</ul>
+</div>
+<div>
+<h4>What does not</h4>
+<ul>
+<li>The 40 % rung was added after seeing the first run. Its p-values (0.035, 0.014) are exploratory.</li>
+<li>Its win sits in polyps that barely changed (8 / 8 with &lt; 5 % new cells; 15 / 25 otherwise, n.s.).</li>
+<li>It vanishes once the person effect is removed (scVI λ 0.11, 12 / 33). Person and processing batch are the same thing in these data, so the carry-over cannot be called biology.</li>
+<li>No flow beats the population, plain or conditioned (12 / 33, 11 / 33).</li>
+<li>How the polyp changes (the polyp − healthy shift) is not predictable, overall or within ABS, GOB or TAC.</li>
+<li>The new-cell share is not predictable in a way that holds up. The conditioned flow's conventional r = +0.26 does not repeat in scVI and is a direction only.</li>
+<li>The conventional profile win rests on a few people (11 / 18). With 54 skills tested, nothing can pass a Bonferroni threshold.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ============================ MAP ============================ -->
+<section id="map">
+<h2>Map: the polyp in tissue <span class="chip chip-part">partly</span></h2>
+<p class="q">Question: on Visium tissue, does spot purity draw the pathologist's outline, and which signal maps the polyp best?</p>
+<p>DestVI splits each spot into cell types. Purity is the share of polyp-only cells (ASC + SSC) in a spot. The reference is either the person's own single cells (own) or other people's cells (other). We compared polyp and normal spots by AUC, per section; neighbouring spots are not independent, so the numbers are descriptive. Smoothing averages a spot with its 6 neighbours. An Otsu threshold is a cut chosen from the section's own values without labels; Dice measures overlap between the predicted and the drawn polyp (1 = identical). Only 4 of 7 sections have normal spots, and only 2 have normal lining that touches the polyp.</p>
+
+<div class="table-wrap">
+<table>
+<caption>Purity (ASC + SSC) against the pathologist's outline</caption>
+<thead><tr><th>Section (person, route)</th><th class="num">AUC own, raw / smoothed</th><th class="num">AUC other, raw</th><th class="num">Otsu Dice, own smoothed</th><th>Best signal (raw AUC)</th></tr></thead>
+<tbody>
+<tr><td>8270_1 (07862, conv.)</td><td class="num">0.62 / 0.69</td><td class="num">0.47</td><td class="num">0.44</td><td>marker 0.66</td></tr>
+<tr><td>8270_2 (10711, conv.)</td><td class="num">0.66 / 0.68</td><td class="num">0.54</td><td class="num">0.42</td><td>purity own 0.66</td></tr>
+<tr><td>8270_3 (07663, serr.)</td><td class="num">0.64 / 0.67</td><td class="num">0.57</td><td class="num">0.68</td><td>route cell own 0.67</td></tr>
+<tr><td>8270_5 (06134, serr.)</td><td class="num">0.85 / 0.95</td><td class="num">0.92</td><td class="num">0.79</td><td>gene set 0.96</td></tr>
+</tbody>
+</table>
+</div>
+<ul class="keylist">
+<li><b>Route per section:</b> 7 / 7 by marker genes, 6 / 7 by own-reference DestVI, 5 / 7 by other-reference DestVI.</li>
+<li><b>Authors' CNV score:</b> AUC 0.44–0.54, below 0.5 in 3 / 4 sections.</li>
+<li><b>Own reference finds ASC in the two VAL adenomas</b> where other people's cells place none (0.189 vs 0.000; 0.076 vs 0.000).</li>
+</ul>
+
+<figure class="tall">
+<div class="panel"><img src="fig28_map_borders.png" width="2420" height="3752" alt="Seven Visium sections as rows with four columns: pathologist annotation, purity from own cells, purity from other people's cells, and the predicted polyp from own purity."></div>
+<figcaption><b>Figure 28. Purity maps.</b> One row per section. Columns: the pathologist's annotation; purity with the person's own cells; purity with other people's cells (both smoothed, darker = more polyp-only cells); the polyp predicted by an Otsu cut on own purity. The black line is the pathologist's outline. On the two conventional 8270 sections, other people's cells find no ASC at all. On 8270_5 the own reference is blank (all spots about 0.002) while other people's cells light up the polyp. In 8270_1 and 8270_2 the predicted region is a core inside the outline.</figcaption>
+</figure>
+
+<figure>
+<div class="panel"><img src="fig29_map_signals.png" width="2673" height="1699" alt="AUC per signal and section, purity across the polyp boundary, mean purity in normal, edge and polyp spots, and route cell share with own versus other references."></div>
+<figcaption><b>Figure 29. Which signal finds the polyp.</b> (a) AUC per signal; shapes = sections, filled = raw, open = smoothed, dotted line = chance. Marker genes, own purity, own route cell and the route gene set cluster together; 8270_5 (triangle) is easy for all; CNV sits at chance. (b) Purity against distance to the boundary in the two sections where normal lining touches the polyp. The own reference shows no rise on the normal side. (c) Mean own purity in normal, edge and polyp spots: edge spots sit near normal in 8270_1 and 8270_2 and lowest in 8270_3. (d) Route cell share in polyp spots, own (filled) vs other (open).</figcaption>
+</figure>
+
+<div class="verdict">
+<div>
+<h4>What holds</h4>
+<ul>
+<li>Marker genes call the route of all 7 sections.</li>
+<li>Own-reference purity separates polyp from normal spots modestly: AUC 0.62–0.85, 0.67–0.95 after smoothing. Smoothing raises AUC in every section and removes own-purity polyp calls on muscle and lymphoid spots.</li>
+<li>The own reference is better by AUC in 3 / 4 sections and is needed to find ASC in the two VAL adenomas.</li>
+</ul>
+</div>
+<div>
+<h4>What does not</h4>
+<ul>
+<li>A label-free cut draws only part of the polyp: Dice 0.42–0.79; on the two adenomas it finds a core (sensitivity 27–31 %).</li>
+<li>A threshold carried over from other sections fails for DestVI, because the purity scale changes with person and reference.</li>
+<li>No signal is best everywhere: the top signals differ by ≤ 0.04 AUC on three sections.</li>
+<li><b>8270_5 caveat:</b> own purity is about 0.002 in every spot, so its AUC 0.85 ranks near-zero values. The own reference for person 06134 was 72 % other people's cells.</li>
+<li>The route gene set's best result (8270_5, 0.96) is not independent: 06134 helped define the DIS signature (as did 01938, section 7319_4).</li>
+<li>No field effect: lining next to the polyp carries no extra polyp cells in 8270_2, and 8270_5 shows only a weak, non-specific gradient with the other reference (0.15 near vs 0.10 far). Two sections cannot carry the claim either way.</li>
+<li>The marker Otsu cut also calls 51–94 % of muscle and lymphoid spots polyp.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ============================ EXTRAS ============================ -->
+<section id="extras">
+<h2>Extra experiments</h2>
+<p>E1 and E2 were the coordinator's own extras, run after the four main groups. F1 to F4 were a second round, chosen when the owner asked what else the data support.</p>
+
+<!-- E1 -->
+<section id="e1">
+<h3>E1: does the healthy lining alone tell the route? <span class="chip chip-neg">negative</span></h3>
+<p class="q">Question: from a person's healthy specimens only, can we tell whether their polyp is conventional or serrated?</p>
+<p>32 people (18 conventional, 14 serrated); HTA11_6801 has both routes and was left out. The classified person's polyp is never read. Logistic regressions used the healthy cell mix, healthy expression (5 PCs, 2,000 genes, top 50 genes) or polyp gene sets scored in the lining. Each was tested leaving one person out, against 1,000 permutations with route shuffled either freely or only within the same site. Four primary tests were declared before the full run.</p>
+<div class="table-wrap narrow">
+<table>
+<caption>Pooled, leave one person out (32 people)</caption>
+<thead><tr><th>Model</th><th class="num">AUROC [95 % CI]</th><th class="num">p, within-site null</th></tr></thead>
+<tbody>
+<tr><td>cell-state mix (primary)</td><td class="num">0.55 [0.33, 0.76]</td><td class="num">0.41</td></tr>
+<tr><td>expression, 5 PCs (primary)</td><td class="num">0.35 [0.15, 0.57]</td><td class="num">0.91</td></tr>
+<tr><td>expression, 2,000 genes (primary)</td><td class="num">0.37 [0.17, 0.58]</td><td class="num">0.79</td></tr>
+<tr><td>polyp gene sets, redefined in fold (primary)</td><td class="num">0.35 [0.17, 0.56]</td><td class="num">0.90</td></tr>
+<tr><td>polyp gene sets, pooled (not held out)</td><td class="num">0.61 [0.40, 0.80]</td><td class="num">0.41</td></tr>
+<tr><td>site, 7 labels</td><td class="num">0.40 [0.18, 0.63]</td><td class="num">n/a (null keeps site)</td></tr>
+</tbody>
+</table>
+</div>
+<figure>
+<div class="panel"><img src="fig33_route_from_healthy.png" width="2904" height="1232" alt="Route by site counts, AUROC per model with bootstrap intervals and null bands for all people, and AUROC within proximal, within distal and DIS to VAL."></div>
+<figcaption><b>Figure 33. Route from healthy lining.</b> (A) People by polyp site and route: both routes appear on both sides. (B) AUROC per model (dot), 95 % bootstrap interval (line), 5–95 % of the shuffled-route null (gray band), 95th percentile of the within-site null (dark tick). Open dots = site regressed out. In B every dot sits inside its gray band. Leaving one out pushes chance below 0.5 for site and sex. (C) The same inside proximal people, inside distal people, and DIS → VAL.</figcaption>
+</figure>
+<div class="verdict">
+<div>
+<h4>What holds</h4>
+<ul>
+<li>A clean negative: none of the four primary models beats its null (within-site p 0.41–0.91). Removing site first does not help.</li>
+<li>Site does not tell the route either (Fisher p = 0.48). HP polyps sit distal and SSL polyps proximal, so they cancel inside the serrated group.</li>
+<li>No gene in healthy lining differs by route (minimum FDR 0.99).</li>
+</ul>
+</div>
+<div>
+<h4>Limits</h4>
+<ul>
+<li>Seven of 210 secondary tests reached p ≤ 0.05 (five model × analysis pairs), against about 10 expected by chance; none repeats in a second analysis.</li>
+<li>32 people give a wide null band (about 0.22–0.71). A modest real effect (AUROC about 0.65) could hide in it. The result means no detectable signal at this size.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- E2 -->
+<section id="e2">
+<h3>E2: a healthy-only anomaly score on Visium spots <span class="chip chip-neg">negative</span></h3>
+<p class="q">Question: can a score that knows only healthy lining find the polyp in tissue?</p>
+<p>This moves the Detect idea from single cells to spots. Each spot is scored by its distance to a healthy reference: R1, the other sections' normal spots; R2, pseudo-spots built from the person's own healthy single cells; R3, a within-section outlier score with no reference (a control); R0, half of the section's own normal spots (uses labels, so it is a ceiling). The pathologist's outline is used only to judge.</p>
+<div class="table-wrap">
+<table>
+<caption>Raw AUC, polyp vs normal spots (primary scores next to two Map signals)</caption>
+<thead><tr><th>Section</th><th class="num">R1 other sections</th><th class="num">R2 own cells</th><th class="num">R3 control</th><th class="num">R0 ceiling (labels)</th><th class="num">Marker genes</th><th class="num">Purity own</th></tr></thead>
+<tbody>
+<tr><td>8270_1 (conv.)</td><td class="num">0.46</td><td class="num">0.50</td><td class="num">0.41</td><td class="num">0.38</td><td class="num">0.66</td><td class="num">0.62</td></tr>
+<tr><td>8270_2 (conv.)</td><td class="num">0.45</td><td class="num">n/a</td><td class="num">0.25</td><td class="num">0.51</td><td class="num">0.57</td><td class="num">0.66</td></tr>
+<tr><td>8270_3 (serr.)</td><td class="num">0.44</td><td class="num">0.53</td><td class="num">0.35</td><td class="num">0.43</td><td class="num">0.63</td><td class="num">0.64</td></tr>
+<tr><td>8270_5 (serr.)</td><td class="num">0.38</td><td class="num">0.48</td><td class="num">0.77</td><td class="num">0.84</td><td class="num">0.82</td><td class="num">0.85</td></tr>
+</tbody>
+</table>
+</div>
+<p class="muted">R2 is undefined on 8270_2: person 10711 has no healthy single cells.</p>
+<figure>
+<div class="panel"><img src="fig34_spot_anomaly.png" width="3300" height="2241" alt="Four labelled Visium sections with pathologist annotation and three anomaly score maps, and a panel of smoothed AUC per signal and section."></div>
+<figcaption><b>Figure 34. Anomaly maps.</b> Rows = the four sections with normal spots. Columns: pathologist annotation; score against other sections' normal spots; against the person's own healthy cells; within-section outlier (control). Darker = less healthy-like, shown as rank within the section, smoothed; smoothed AUC under each map. Right: smoothed AUC per section for the label-free scores, the label-using ceiling, and the Map signals. Label-free scores cluster around 0.5; the Map signals sit to the right.</figcaption>
+</figure>
+<div class="verdict">
+<div>
+<h4>What holds</h4>
+<ul>
+<li>A clean negative: primary scores give AUC 0.38–0.53; the Map signals that use polyp cells or genes give 0.57–0.99.</li>
+<li>The cause is the spot itself. Even the section's own normal spots as reference give 0.38–0.51 on three sections. A spot mixes cell types, and 2,000-gene distance does not isolate the few genes that mark the polyp.</li>
+<li>Platform shift is moderate for the kNN distance (0.56–0.72), so the reference is not the main problem.</li>
+</ul>
+</div>
+<div>
+<h4>Limits</h4>
+<ul>
+<li>R1 points the wrong way (below 0.5 on all 4 sections).</li>
+<li>R3 separates tissue types (folded AUC 0.64–0.89), but its direction flips between sections, so it cannot say which end is the polyp.</li>
+<li>Scores depend on spot depth; on 8270_5 normal spots are twice as deep (8,947 vs 4,116 UMI). The depth-equalised versions were added after the test run.</li>
+<li>The best of 55 variants (median 0.62) was picked after the fact.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- F1 -->
+<section id="f1">
+<h3>F1: driver mutations against route <span class="chip chip-small">confirmed, small n</span></h3>
+<p class="q">Question: do the polyps' driver mutations match the route and the single-cell picture?</p>
+<p>The OSF exome calls cover 7 polyp people: 6 HTA11 people, all with Visium, plus one other person. The calls carry matched-normal fields, so they are somatic calls. A driver call needs at least 4 reads carrying the variant and a variant allele fraction (VAF, the share of reads carrying it) of at least 0.05. The same rule was checked on 22 carcinoma people first.</p>
+<div class="table-wrap narrow">
+<table>
+<caption>Person level</caption>
+<thead><tr><th>Driver</th><th class="num">Conventional</th><th class="num">Serrated</th><th class="num">Fisher p</th></tr></thead>
+<tbody>
+<tr><td>Wnt gene hit (APC or CTNNB1)</td><td class="num">4 / 4</td><td class="num">0 / 3</td><td class="num">0.029</td></tr>
+<tr><td>BRAF V600E</td><td class="num">0 / 4</td><td class="num">1 / 3</td><td class="num">0.43</td></tr>
+<tr><td>KRAS hotspot</td><td class="num">2 / 4</td><td class="num">0 / 3</td><td class="num">0.43</td></tr>
+<tr><td>Carcinoma check: APC truncating, MSS / MSI</td><td class="num" colspan="2">10 / 12 vs 2 / 10</td><td class="num">0.008</td></tr>
+</tbody>
+</table>
+</div>
+<figure>
+<div class="panel"><img src="fig35_drivers.png" width="2431" height="1966" alt="Driver call heatmap per polyp with VAF, the same calls in MSS and MSI cancers, genotype placed on route expression scores, and driver VAF against new route cell share."></div>
+<figcaption><b>Figure 35. Drivers.</b> (A) Driver calls per polyp; the number is the VAF; dark = truncating, gray = hotspot. (B) The same calls in carcinomas: BRAF V600E only in MSI, KRAS hotspots only in MSS, APC truncations mostly MSS. (C) Each WES person on the expression route scores (polyp minus own healthy); faint dots are paired people without exome data. (D) Strongest driver VAF against the share of new route cells in the single-cell polyp; hollow = no driver called. With 4 people the order matches (ρ = 1.00, smallest possible p = 0.083).</figcaption>
+</figure>
+<div class="verdict">
+<div>
+<h4>What holds</h4>
+<ul>
+<li>The textbook pattern: Wnt-pathway hits in 4 / 4 conventional people, none in serrated; BRAF V600E in both polyps of the one serrated person with a call.</li>
+<li>No exome person has genotype and expression route in disagreement.</li>
+<li>Where the bulk DNA shows little driver signal (7862, 7663), the single-cell polyp also shows almost no new cells.</li>
+</ul>
+</div>
+<div>
+<h4>Limits</h4>
+<ul>
+<li>Seven people support a description only; only the Wnt split reaches p &lt; 0.05.</li>
+<li>2 of 3 serrated people have no call; one (6134) has median depth 27, so a missed BRAF or KRAS call is possible.</li>
+<li>HTA11_6801, the person whose TA looked serrated, has no exome data.</li>
+<li>Mutation burden says nothing by route; Visium DestVI purity does not track VAF; whether the assays used the same tissue piece is not recorded.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- F2 -->
+<section id="f2">
+<h3>F2: does carcinoma look like either polyp route? <span class="chip chip-ok">confirmed</span></h3>
+<p class="q">Question: on our within-person route gene sets, do carcinomas resemble one polyp route? The textbook expects MSS (microsatellite-stable) cancers to look conventional and MSI (microsatellite-unstable) cancers to look serrated.</p>
+<p>The route score is the conventional-only-up score minus the serrated-only-up score; higher means more conventional. The cut between routes is the midpoint of the two polyp medians, fixed before reading the cancers. We scored Visium carcinoma sections typed by exome (11 MSS, 9 MSI people), a typed single-cell object (5 MSS, 2 MSI specimens) and 7 untyped carcinomas in our own single-cell data.</p>
+<div class="table-wrap narrow">
+<table>
+<caption>Visium, one point per person</caption>
+<thead><tr><th>Test</th><th class="num">AUROC (MSS higher)</th></tr></thead>
+<tbody>
+<tr><td>Route score, carcinoma spots (11 vs 9)</td><td class="num">1.00 (exact p 1.2 × 10⁻⁵)</td></tr>
+<tr><td>Proximal tumours only (6 vs 9)</td><td class="num">1.00</td></tr>
+<tr><td>Spots thinned to 1,000 UMI</td><td class="num">1.00</td></tr>
+<tr><td>Interferon, allograft and MMR genes removed</td><td class="num">1.00</td></tr>
+<tr><td>1,000 expression-matched random gene-set pairs reaching it</td><td class="num">0 / 1,000</td></tr>
+<tr><td>Calls at the polyp cut: MSS conventional-like / MSI serrated-like</td><td class="num">11 / 11, 6 / 9</td></tr>
+</tbody>
+</table>
+</div>
+<figure>
+<div class="panel"><img src="fig36_cancer_routes.png" width="2738" height="1159" alt="Untyped single-cell carcinomas on conventional-only versus serrated-only gene changes, typed single-cell specimens by route score, and Visium people by route score."></div>
+<figcaption><b>Figure 36. Cancers on the route axis.</b> Dashed line = halfway between the two polyp routes; above = more like conventional polyps. (A) The 7 untyped single-cell carcinomas (diamonds) among the polyps: 4 sit with conventional polyps (7956 barely looks like a lesion), 3 with serrated. (B) Typed single-cell specimens: all 5 MSS above both MSI. (C) Visium: every MSS person above every MSI person; the 3 MSI people above the cut still sit below the lowest MSS.</figcaption>
+</figure>
+<div class="verdict">
+<div>
+<h4>What holds</h4>
+<ul>
+<li>MSS carcinomas look conventional and MSI carcinomas look serrated in tissue, and the result survives the site, depth, gene-removal and random-set checks.</li>
+<li>Wnt targets carry it on the conventional side (NKD1 1.00, ASCL2 0.99, RNF43 0.97); gastric and mucus genes on the serrated side (TFF2 0.03, TFF1 0.03, AGR2 0.04).</li>
+</ul>
+</div>
+<div>
+<h4>Limits</h4>
+<ul>
+<li>This repeats a finding of Chen 2021 and Heiser 2023, now with our within-person gene sets.</li>
+<li>The typed single-cell object and Visium share 5 people, so they are not independent replications.</li>
+<li>Mucinous histology is more common in MSI and partly drives TFF1, TFF2, AGR2 and MUC2; it cannot be separated here.</li>
+<li>The 7 untyped carcinomas cannot test the expectation; the MLH1 proxy for MSI is inconclusive.</li>
+<li>Resemblance only: this says nothing about which polyp a cancer came from.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- F3 -->
+<section id="f3">
+<h3>F3: the neighbourhood around the epithelium <span class="chip chip-part">partly</span></h3>
+<p class="q">Question: Chen 2021 reported a cytotoxic immune setting in serrated polyps. Does a within-person look confirm it?</p>
+<p>Three levels. The small non-epithelial object (10,696 cells, only coarse labels, so T and NK cells cannot be split) pairs 6 conventional and 6 serrated people at 20 cells or more. The epithelial objects give full power (19 + 15 people). Visium gives 2 + 2 sections with normal spots. Cytotoxic genes: GZMA, GZMB, GZMH, PRF1, NKG7, GNLY.</p>
+<div class="table-wrap">
+<table>
+<caption>Serrated polyp vs own healthy</caption>
+<thead><tr><th>Level</th><th class="num">n</th><th class="num">Serrated up</th><th class="num">Conventional up</th><th class="num">Route difference</th></tr></thead>
+<tbody>
+<tr><td>Cytotoxic genes, epithelial pseudobulk</td><td class="num">19 + 15</td><td class="num">13 / 15 (padj 0.022)</td><td class="num">10 / 19</td><td class="num">p 0.022, padj 0.088</td></tr>
+<tr><td>Cytotoxic T/NK per epithelial cell</td><td class="num">6 + 6</td><td class="num">6 / 6 (p 0.031)</td><td class="num">3 / 6</td><td class="num">p 0.026, padj 0.18</td></tr>
+<tr><td>Cytotoxic share among T/NK</td><td class="num">6 + 6</td><td class="num">3 / 6</td><td class="num">1 / 6</td><td class="num">p 0.49</td></tr>
+<tr><td>Interferon, pooled immune cells</td><td class="num">6 + 6</td><td class="num">0 / 6</td><td class="num">2 / 6</td><td class="num">p 0.041, padj 0.29</td></tr>
+<tr><td>Interferon, Visium polyp vs normal</td><td class="num">2 + 2 sections</td><td class="num" colspan="2">higher in polyp in 4 / 4, both routes</td><td class="num">no pattern</td></tr>
+</tbody>
+</table>
+</div>
+<figure>
+<div class="panel"><img src="fig37_neighbourhood.png" width="2668" height="1679" alt="Six panels: immune share changes, immune density changes, epithelial programme changes, Visium polyp over normal ratios, follicle control, and lymphoid score against distance to the polyp edge."></div>
+<figcaption><b>Figure 37. Neighbourhood.</b> Each dot is one person (a to c) or section (d, e); numbers on top = people up. (a) Immune share change, polyp minus own healthy, 6 + 6 people. (b) Immune cells per 100 epithelial cells: serrated rises in 5 / 6 and 6 / 6. (c) Epithelial programmes, 19 + 15 people: cytotoxic genes up in 13 / 15 serrated. (d) Visium, log2 polyp over normal spots, 2 + 2 sections. (e) Positive control: lymphoid follicles score high on lymphoid and MHC-II genes. (f) Lymphoid score falls from outside to inside the polyp in every section with tissue outside the polyp; this is the change from lamina propria to epithelium.</figcaption>
+</figure>
+<div class="verdict">
+<div>
+<h4>What holds</h4>
+<ul>
+<li>The direction matches Chen 2021: serrated specimens carry more cytotoxic transcripts (GZMA +1.27, GNLY +2.25 in the pooled DE) and more T/NK cells per epithelial cell than the same person's lining. Conventional specimens do not.</li>
+<li>B cells fall in polyps of both routes, most in serrated (0 / 6 up, −21 points).</li>
+</ul>
+</div>
+<div>
+<h4>What does not</h4>
+<ul>
+<li>No route difference survives multiple testing, and the immune pairing is only 6 + 6.</li>
+<li>The cytotoxic fraction of T/NK cells does not change. The gain is in the number of lymphocytes.</li>
+<li>The epithelial signal is spread thinly over many epithelial cells. That fits ambient RNA; without empty droplets it cannot be corrected.</li>
+<li>Interferon-high is not supported: unchanged in the epithelium (9 / 15), lower in serrated immune cells, and up in the polyp in both routes in tissue.</li>
+<li>Visium, with tens of cytotoxic UMIs per region, can neither confirm nor refute the claim.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- F4 -->
+<section id="f4">
+<h3>F4: change inside the ordinary cell types <span class="chip chip-ok">holds</span></h3>
+<p class="q">Question: is the route signal only the new cells arriving, or do the polyp's ordinary cells change too? And which of the authors' 30 published expression programmes (NMF) separate the routes?</p>
+<p>We repeated the paired fit inside each ordinary cell state: absorptive (ABS), goblet (GOB), transit-amplifying (TAC) and stem (STM). We split each person's whole-specimen change into cell mix (shares change) and change inside cells, giving half of the overlap to each (the Shapley composition share). We trimmed the 20 % most new-cell-like polyp cells as a leakage check, and compared each state's change with the whole-specimen change as an ambient-RNA check.</p>
+<div class="table-wrap">
+<table>
+<caption>Key numbers</caption>
+<thead><tr><th>Measure</th><th class="num">Conventional</th><th class="num">Serrated</th></tr></thead>
+<tbody>
+<tr><td>Hits inside ABS / GOB / TAC / STM</td><td class="num">362 / 851 / 538 / 3</td><td class="num">313 / 313 / 122 / 3</td></tr>
+<tr><td>Composition share of the change, median over hits</td><td class="num">0.46</td><td class="num">0.48</td></tr>
+<tr><td>Composition share, textbook route genes</td><td class="num">0.64–0.79</td><td class="num">0.65–0.92 (shared MUC5AC 0.54)</td></tr>
+<tr><td>Gastric programme P11, median change (people up)</td><td class="num">−0.34 (5 / 19)</td><td class="num">+0.64 (14 / 15)</td></tr>
+<tr><td>P11 route FDR / Wnt programme P21 route FDR</td><td class="num" colspan="2">0.001 / 0.34</td></tr>
+<tr><td>TFF1 inside goblet cells, healthy → serrated polyp (CPM)</td><td class="num" colspan="2">309 → 4,017</td></tr>
+</tbody>
+</table>
+</div>
+<figure>
+<div class="panel"><img src="fig38_within_state.png" width="2000" height="1582" alt="Genes changed per cell state, share of change from cell mix, textbook gene fold changes per state, and the 30 NMF programmes plotted by conventional versus serrated change."></div>
+<figcaption><b>Figure 38. Inside the ordinary cells.</b> (A) Genes changed, polyp vs own healthy, in the whole specimen and inside each state; numbers on bars = people. (B) Share of each gene's change that comes from cell mix: about half for shared up genes, more for route-only up genes (0.57 / 0.58), less for down genes (0.37 / 0.32). (C) Textbook genes inside each state (log2 fold; bold = significant). Wnt genes rise inside GOB and TAC; gastric genes rise inside every state. (D) The 30 published programmes, conventional change (x) vs serrated change (y); filled = epithelial. Only the gastric programme (circled) goes up in serrated and down in conventional.</figcaption>
+</figure>
+<div class="verdict">
+<div>
+<h4>What holds</h4>
+<ul>
+<li>Ordinary cells change too: 122–851 hits per state and route, with the same sign as the whole-specimen change for 97–100 % of hits.</li>
+<li>About half the whole-specimen change is cell mix; per person this follows the new-cell share (Spearman 0.86 / 0.89).</li>
+<li>Serrated goblet cells reach SSC-like levels of TFF1, TFF2 and MUC5AC (ambient ratio 1.4–2.9), which ambient RNA cannot explain.</li>
+<li>Only P11, the gastric programme, splits the routes (route FDR 0.001), and it still does with the top 20 or top 100 genes. It goes down in conventional polyps, which nothing earlier had shown.</li>
+</ul>
+</div>
+<div>
+<h4>What does not</h4>
+<ul>
+<li>Wnt genes inside ABS rise little in absolute terms (NKD1 0.4 → 3 CPM vs 90 in ASC), sit near the ambient range (ratio 0.09–0.29), and LGR5 / ASCL2 lose most of the rise after trimming.</li>
+<li>No random-drop control was run, so lower hit counts after trimming partly reflect fewer cells. TAC serrated keeps only 23 % of hits.</li>
+<li>37–86 % of a polyp's ordinary cells sit above the healthy 95th percentile on the new-cell score; these data cannot tell a shifted population from a mislabelled one.</li>
+<li>STM is too thin to read (5 / 6 people); CT, EE and TUF were not tested.</li>
+<li>Non-epithelial programmes scored on epithelial cells drift up in serrated and are not read as biology.</li>
+</ul>
+</div>
+</div>
+</section>
+</section>
+
+<!-- ============================ FOLLOW-UP ============================ -->
+<section id="followup">
+<h2>Follow-up round</h2>
+<p>G1 to G3 were run after the sprint, when the owner asked what else the data support. G1 and G2 extend F1 and F2 on the carcinoma data already downloaded; G3 names the regulators behind the Core gene sets.</p>
+
+<section id="g1">
+<h3>G1: driver genotype beyond MSS / MSI <span class="chip chip-small">partly, small n</span></h3>
+<p class="q">Question: do driver mutations follow the route on more than the 7 people of F1, and does genotype say anything that MSS / MSI status does not?</p>
+<p>The plan was to use the 253 open exome call files on Synapse. They cannot be downloaded without a login: 209 open to any logged-in user, 44 stay closed. No credential was created or used. With access they would give 35 people with a single-cell route, against 6 in F1. The fallback uses the 22 carcinoma people with exome calls already on disk; 20 also have tissue sections (11 MSS, 9 MSI). This is the same cohort as F2, not a replication.</p>
+<div class="table-wrap">
+<table>
+<caption>Genotype by MSS / MSI status (22 people) and tests within status (20 people with sections)</caption>
+<thead><tr><th>Measure</th><th class="num">MSS</th><th class="num">MSI</th><th class="num">p</th></tr></thead>
+<tbody>
+<tr><td>APC truncated</td><td class="num">10 / 12</td><td class="num">2 / 10</td><td class="num">0.008</td></tr>
+<tr><td>BRAF V600E or RNF43 truncated</td><td class="num">0 / 12</td><td class="num">5 / 10</td><td class="num">0.010</td></tr>
+<tr><td>KRAS hotspot</td><td class="num">5 / 12</td><td class="num">0 / 10</td><td class="num">0.040</td></tr>
+<tr><td>Route score by APC, labels shuffled within MSS and within MSI</td><td class="num" colspan="2">APC cancers more conventional</td><td class="num">0.023</td></tr>
+<tr><td>Hallmark Wnt score by APC, same shuffle</td><td class="num" colspan="2">AUROC 0.92 overall</td><td class="num">0.020</td></tr>
+<tr><td>Serrated score by BRAF / RNF43, within MSI</td><td class="num" colspan="2">AUROC 0.60</td><td class="num">0.64</td></tr>
+</tbody>
+</table>
+</div>
+<figure>
+<div class="panel"><img src="fig39_drivers_expanded.png" width="2900" height="980" alt="Three panels with one dot per carcinoma person, coloured by genotype: route score by MSS and MSI, the two route gene sets against each other, and the Hallmark Wnt score by MSS and MSI."></div>
+<figcaption><b>Figure 39. Genotype on the cancer route scores.</b> One dot per person; blue = APC truncated, orange = BRAF V600E or RNF43 truncated, grey = neither. (A) Route score (conventional minus serrated). The two MSI cancers with APC truncations sit highest among MSI. (B) The two gene sets separately. (C) Hallmark Wnt score.</figcaption>
+</figure>
+<div class="verdict">
+<div>
+<h4>What holds</h4>
+<ul>
+<li>The only 2 MSI people with APC truncations are the 2 most conventional MSI cancers (within MSI AUROC 1.00, exact p 0.028, the smallest possible with 2 of 9). Each has two APC hits.</li>
+<li>They are 2 of the 3 MSI cancers that F2 placed on the conventional side of the polyp cut.</li>
+<li>Calls are tumour against matched normal, so germline variants are not an issue here.</li>
+</ul>
+</div>
+<div>
+<h4>What does not</h4>
+<ul>
+<li>The APC result rests on 2 people, and neither p (0.023, 0.020) passes a Bonferroni cut of 0.0125 for the 4 planned tests.</li>
+<li>BRAF / RNF43 status says nothing beyond MSI; BRAF, RNF43 and KRAS cannot be separated from MSI status in this cohort.</li>
+<li>Wnt target genes outside the route gene sets show no APC effect (p 0.95), so the Wnt reading rests on genes the route set already holds.</li>
+<li>No cancer has a CTNNB1 hotspot. Inherited (Lynch) status is unknown.</li>
+<li>The Synapse files are not all polyps (92 of 253 are carcinoma), and the newer ones are tumour-only calls.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="g2">
+<h3>G2: from polyp to carcinoma <span class="chip chip-part">partly</span></h3>
+<p class="q">Question: along normal → polyp → carcinoma, which polyp genes keep changing, which stay at polyp level, which go back, and what changes only in carcinoma?</p>
+<p>Step 1 is the pooled paired fit (polyp vs own lining). Step 2 compares carcinoma lesion cells with polyp lesion cells, one pseudobulk per specimen, MSS carcinoma against conventional polyps (5 vs 20) and MSI against serrated polyps (2 vs 14). The carcinomas come from different people, so step 2 is unpaired. A gene continues if step 2 is significant, more than 2-fold and in the same direction; it reverses if opposite. With 2 MSI tumours the serrated side uses the fold cut alone and is descriptive.</p>
+<div class="table-wrap">
+<table>
+<caption>Polyp gene sets in the polyp → carcinoma step</caption>
+<thead><tr><th>Gene set</th><th class="num">Continue</th><th class="num">Random genes</th><th class="num">Hold</th><th class="num">Reverse</th></tr></thead>
+<tbody>
+<tr><td>Shared, MSS</td><td class="num">50 / 267 (18.7 %)</td><td class="num">8.5 % (p 0.001)</td><td class="num">193</td><td class="num">24</td></tr>
+<tr><td>Shared, MSS, 6 polyp people not used in step 1</td><td class="num">30 / 213 (14.1 %)</td><td class="num">4.3 %</td><td class="num">181</td><td class="num">2</td></tr>
+<tr><td>Conventional-only, MSS</td><td class="num">6 / 159 (3.8 %)</td><td class="num">6.6 %</td><td class="num">117</td><td class="num">36</td></tr>
+<tr><td>Shared, MSI (2 tumours, fold cut only)</td><td class="num">128 / 264</td><td class="num">15.8 %</td><td class="num">104</td><td class="num">32</td></tr>
+<tr><td>Serrated-only, MSI (same rule)</td><td class="num">19 / 133</td><td class="num">n/a</td><td class="num">63</td><td class="num">51</td></tr>
+</tbody>
+</table>
+</div>
+<figure>
+<div class="panel"><img src="fig40_progression.png" width="2526" height="1942" alt="Scatter of step 1 against step 2 fold change for the conventional and serrated routes, bars of the share of set genes that continue or reverse against random genes, and Hallmark sets enriched among genes up only in MSS carcinoma."></div>
+<figcaption><b>Figure 40. Polyp genes in carcinoma.</b> (A, B) Each polyp-set gene by its change normal → polyp (x) and polyp → carcinoma (y); orange = continues, green = reverses, grey = holds. (C) Share continuing or reversing against random genes (black line, 95 % range). (D) Hallmark sets among the 645 genes up only in MSS carcinoma.</figcaption>
+</figure>
+<div class="verdict">
+<div>
+<h4>What holds</h4>
+<ul>
+<li>Shared polyp genes continue into MSS carcinoma about twice as often as random genes, mostly up-genes (GAL, PDX1, LY6E, FOSL1, RUNX3). In tissue sections 41 / 46 move the same way.</li>
+<li>Conventional route genes stay at polyp level: APCDD1, NKD1 and ASCL2 change by about zero in step 2.</li>
+<li>In the 2 MSI tumours, mature colonocyte genes keep falling (AQP8, CLCA4, CA1; 42 / 56 shared down-genes).</li>
+</ul>
+</div>
+<div>
+<h4>What does not</h4>
+<ul>
+<li>The 36 conventional-only genes that seem to reverse are not supported in tissue (7 / 22 move the same way), and shared reversals fall from 24 to 2 with independent polyp people.</li>
+<li>Genes up only in carcinoma look like proliferation (E2F targets 59 / 198, FDR 3 × 10⁻²⁹), but in the untyped carcinomas the list keeps its sign for only 57–62 % of genes.</li>
+<li>Different people and different library batches; resection against biopsy may explain stress genes (FOS, JUNB, ATF3). Site is not modelled.</li>
+<li>Only 5 MSS and 2 MSI tumours. "Hold" means no further change was detected.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="g3">
+<h3>G3: regulators behind the gene sets <span class="chip chip-ok">holds</span></h3>
+<p class="q">Question: which transcription factors and pathways sit behind the pooled gene sets, and do the textbook ones appear?</p>
+<p>Three methods on the pooled fit: over-representation in each gene set split by direction; ranked enrichment (GSEA) on all genes per route, which does not depend on the set cut-offs; and target activity per transcription factor (do its activated targets go up and its repressed targets down). A regulator counts more when its targets move and it changes itself. Libraries: Hallmark, KEGG, Reactome, GO, ChEA, ENCODE, TRRUST, DoRothEA, CollecTRI.</p>
+<div class="table-wrap">
+<table>
+<caption>Key numbers (FDR-adjusted)</caption>
+<thead><tr><th>Signal</th><th class="num">Conventional</th><th class="num">Serrated</th></tr></thead>
+<tbody>
+<tr><td>Wnt pathway in route-only up genes (KEGG)</td><td class="num">11 genes, FDR 1.6 × 10⁻⁷; core set 8.0 × 10⁻⁸</td><td class="num">0 genes</td></tr>
+<tr><td>TCF7L2 target activity</td><td class="num">t +3.67, FDR 0.022</td><td class="num">t +1.84, FDR 0.29</td></tr>
+<tr><td>Stem regulators themselves (log2 change)</td><td class="num">LEF1 +1.27, TCF7 +1.44, ASCL2 +2.30</td><td class="num">n/a</td></tr>
+<tr><td>MYC target activity</td><td class="num">t −3.61, FDR 0.025 (down)</td><td class="num">t −1.12, FDR 0.60</td></tr>
+<tr><td>AP-1 / NF-κB / SREBP target activity</td><td class="num">JUN −0.66, NFKB1 −1.39, SREBF2 −2.96 (none significant)</td><td class="num">JUN +6.49, NFKB1 +4.61, SREBF2 +4.98 (FDR ≤ 0.0003)</td></tr>
+<tr><td>TNF-α via NF-κB / cholesterol (GSEA NES)</td><td class="num">n/a</td><td class="num">+1.94 / +2.16, FDR &lt; 0.001</td></tr>
+<tr><td>Interferon-γ (GSEA)</td><td class="num">n/a</td><td class="num">NES +1.22, FDR 0.17</td></tr>
+<tr><td>Gastric regulators themselves (log2 change)</td><td class="num">CDX2 −0.36</td><td class="num">PDX1 +2.79, ONECUT2 +1.07, GATA4 +1.01, CDX2 −0.67</td></tr>
+</tbody>
+</table>
+</div>
+<figure>
+<div class="panel"><img src="fig41_regulators.png" width="3000" height="1240" alt="A dot plot of pathways and transcription factor target sets across the six directional gene sets, and two scatter plots of each transcription factor's own change against the activity of its targets, for conventional and serrated polyps."></div>
+<figcaption><b>Figure 41. Regulators and pathways.</b> (a) Over-representation in each directional gene set; darker and larger = stronger. (b, c) Each transcription factor by its own change (x) and the activity of its targets (y); outlined dots = targets significant and the factor itself changed the same way.</figcaption>
+</figure>
+<div class="verdict">
+<div>
+<h4>What holds</h4>
+<ul>
+<li>Conventional: β-catenin–TCF drives Wnt targets, and the stem regulators LEF1, TCF7 and ASCL2 are themselves up. It survives leave-one-person-out.</li>
+<li>Serrated: NF-κB and AP-1 (JUN, JUNB, ETS1) plus cholesterol programmes switch on; JUNB, NFKB2, STAT3, SPDEF and FOSL1 are themselves up.</li>
+<li>Both routes: cytokine signalling up (FDR 4.0 × 10⁻⁵), bile secretion down, and normally silenced developmental genes (PITX1, MSX1/2) switched on.</li>
+</ul>
+</div>
+<div>
+<h4>What does not</h4>
+<ul>
+<li>Interferon is not significant in serrated polyps, and the MAPK pathway set is not enriched (FDR 0.51).</li>
+<li>MYC targets go down, not up, in conventional polyps against the person's own lining; MYC itself is unchanged.</li>
+<li>Serrated set-based terms do not survive leave-one-person-out (3 / 43), so the serrated claims rest on the full ranking.</li>
+<li>Gastric regulators show in their own expression only, not in their targets. The SOX2 target hit comes from one large ChIP set and is not evidence for SOX2.</li>
+<li>Whole-specimen pseudobulk, so cell-mix shifts are included (F4: about half the change).</li>
+</ul>
+</div>
+</div>
+</section>
+</section>
+
+<!-- ============================ FOLLOW-UP 2 ============================ -->
+<section id="followup2">
+<h2>Second follow-up round</h2>
+<p>H1 to H3 are the three remaining items that need no new data access. They were run on the evening of 2026-12-04 and are recorded in the 12_11 weekly files.</p>
+
+<section id="h1">
+<h3>H1: calling a whole biopsy <span class="chip chip-part">partly</span></h3>
+<p class="q">Question: Detect works per cell. Per specimen, the clinical unit, can a biopsy be called polyp or healthy, and which route, and what is left once the specimen effect is the baseline?</p>
+<p>The specimen score is the share of its cells beyond the 95th percentile of held-out healthy cells. The threshold comes from other people's healthy specimens only. 35 polyp specimens from 32 people; 49 healthy specimens; 17 people have a second healthy specimen, which gives a fair healthy comparison for an own reference built on the first.</p>
+<div class="table-wrap">
+<table>
+<caption>Polyp or healthy, per specimen</caption>
+<thead><tr><th>Score</th><th>Healthy comparison</th><th class="num">AUROC</th><th class="num">Polyps called</th><th class="num">Healthy kept</th></tr></thead>
+<tbody>
+<tr><td>Own reference, one healthy specimen (fair)</td><td>second healthy specimen</td><td class="num">0.77 [0.67–0.86]</td><td class="num">20 / 35</td><td class="num">16 / 17</td></tr>
+<tr><td>Same score (circular)</td><td>held-out cells of the reference specimen</td><td class="num">0.91</td><td class="num">29 / 35</td><td class="num">30 / 32</td></tr>
+<tr><td>Other people's reference, PCA</td><td>all healthy specimens</td><td class="num">0.88 [0.79–0.95]</td><td class="num">26 / 35</td><td class="num">46 / 49</td></tr>
+<tr><td>Same score</td><td>the same 17 second specimens</td><td class="num">0.87</td><td class="num">24 / 35</td><td class="num">15 / 17</td></tr>
+<tr><td>Classifier with labels (ceiling)</td><td>all healthy specimens</td><td class="num">0.95</td><td class="num">29 / 35</td><td class="num">46 / 49</td></tr>
+</tbody>
+</table>
+</div>
+<figure>
+<div class="panel"><img src="fig42_specimen_call.png" width="2269" height="1463" alt="Six panels: share of cells unlike healthy per specimen with an own reference and with other people's reference, specimen AUROC per reference, specimen score and route score against the share of new cells, and route accuracy for polyps with many or few new cells."></div>
+<figcaption><b>Figure 42. Calling a biopsy.</b> (A) Own reference built on one healthy specimen: a second healthy specimen already looks somewhat unlike it. (B) Other people's healthy cells as reference. (C) Specimen AUROC per reference; filled = against a second healthy specimen, open = against the reference specimen itself. (D) Polyps with few new cells are missed. (E, F) Route call with gene sets held out from the person, by share of new cells.</figcaption>
+</figure>
+<div class="verdict">
+<div>
+<h4>What holds</h4>
+<ul>
+<li>One biopsy against a pooled healthy reference of other people is called at AUROC 0.88, with 46 / 49 healthy specimens kept.</li>
+<li>The route is read from the same biopsy in 29 / 35 with gene sets refitted without the person (AUROC 0.94), and in 26 / 27 polyps with at least 5 % new cells.</li>
+<li>Within a person, the polyp sits above the second healthy specimen in 16 / 20 pairs (p = 0.0002); a polyp's shift is about 3 times that of a second healthy specimen.</li>
+</ul>
+</div>
+<div>
+<h4>What does not</h4>
+<ul>
+<li>The own reference does not improve the specimen call once the healthy comparison is fair: 0.77 against 0.87 on the same 17 specimens (gap not formally tested). The per-cell 0.95 / 0.90 of Detect is therefore not a specimen-level result.</li>
+<li>Polyps with under 5 % new cells (8 / 35) are missed (1 / 8 called) and routed at chance (3 / 8).</li>
+<li>The 211 / 155-gene sets call the route no better than 10 textbook markers (29 against 30 of 35).</li>
+<li>A second healthy specimen of the same person already has a median 8 % of cells beyond the 95th percentile.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="h2">
+<h3>H2: dose-response with histology <span class="chip chip-part">partly</span></h3>
+<p class="q">Question: does the paired change scale with how advanced the polyp is (size, grade, subtype)?</p>
+<p>Per polyp we took the paired change against the person's own lining: gene-set scores with sets refitted without that person, Wnt and gastric scores, new-cell share, and the number of set genes beyond 2-fold. Size comes from a portal specimen field (cm) that is not documented as lesion size but is filled only on polyps. No dysplasia grade is recorded anywhere in the data.</p>
+<div class="table-wrap">
+<table>
+<caption>Correlation with polyp size (Spearman ρ; BH-corrected p)</caption>
+<thead><tr><th>Summary</th><th class="num">Conventional (20 polyps)</th><th class="num">Serrated (15 polyps)</th></tr></thead>
+<tbody>
+<tr><td>Shared-up score</td><td class="num">0.69, BH 0.004</td><td class="num" rowspan="5">−0.13 to 0.44, all BH ≥ 0.65</td></tr>
+<tr><td>Route-only-up score</td><td class="num">0.61, BH 0.012</td></tr>
+<tr><td>New-cell share rise</td><td class="num">0.73, BH 0.002</td></tr>
+<tr><td>Set genes beyond 2-fold</td><td class="num">0.74, BH 0.002</td></tr>
+<tr><td>Wnt targets</td><td class="num">0.48, BH 0.062</td></tr>
+<tr><td>Size, controlled for new-cell share</td><td class="num">partial ρ 0.11–0.31, n.s.</td><td class="num">all ≤ 0</td></tr>
+</tbody>
+</table>
+</div>
+<figure>
+<div class="panel"><img src="fig43_histology.png" width="2800" height="1720" alt="Metadata completeness per variable, shared-up score against polyp size for conventional polyps, serrated-only score against size for serrated polyps, correlations with size for seven summaries per route, and tubulovillous against tubular fold changes."></div>
+<figcaption><b>Figure 43. Histology.</b> (A) Polyps with a recorded value; grade is missing for all. (B, C) Paired change against polyp size. (D) Correlation with size, with bootstrap intervals; star = significant after correction. (E) Genes that differ between tubulovillous and tubular adenomas, mostly healthy-lining genes that fall further.</figcaption>
+</figure>
+<div class="verdict">
+<div>
+<h4>What holds</h4>
+<ul>
+<li>In conventional polyps the paired change grows with size, also inside tubular adenomas alone (ρ 0.56–0.69).</li>
+<li>Tubulovillous adenomas carry far more ASC than tubular ones (+72 against +24 percentage points, BH 0.006).</li>
+<li>SSL and HP do not differ (0 genes), repeating the Core result.</li>
+</ul>
+</div>
+<div>
+<h4>What does not</h4>
+<ul>
+<li>Most of the size effect is the rising share of ASC; controlled for it, size adds little. Clonal growth cannot be told apart from how much lesion the biopsy caught.</li>
+<li>Serrated polyps show no dose signal; their sizes span only 0.5–1.2 cm apart from one implausible 8.8 cm value.</li>
+<li>Only 3 tubulovillous adenomas, and they are also the larger polyps, so subtype and size cannot be separated.</li>
+<li>Grade could not be tested.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="h3">
+<h3>H3: the cytotoxic signal, checked <span class="chip chip-part">partly</span></h3>
+<p class="q">Question: is the serrated cytotoxic signal of F3 real inside T/NK cells, or is it T-cell RNA in the epithelial data? Which ligand–receptor pairs could link new cells to T cells?</p>
+<p>Inside T/NK cells we compared polyp and own normal per person (at least 10 T/NK cells per specimen: 8 conventional and 6 serrated people). For the epithelial signal we built the cytotoxic reads expected from the T-cell reads found in the epithelial cells. Ligand–receptor pairs are 24 hand-picked pairs, not a database, and are hypotheses.</p>
+<div class="table-wrap">
+<table>
+<caption>Key numbers (people with a rise, polyp against own normal)</caption>
+<thead><tr><th>Measure</th><th class="num">Serrated</th><th class="num">Conventional</th></tr></thead>
+<tbody>
+<tr><td>Cytotoxic programme inside T/NK cells</td><td class="num">4 / 6 (p 0.31)</td><td class="num">2 / 8</td></tr>
+<tr><td>CD8 share of T/NK cells</td><td class="num">5 / 6 (p 0.16)</td><td class="num">4 / 8</td></tr>
+<tr><td>Exhaustion markers inside T/NK cells</td><td class="num">6 / 6 (p 0.031, padj 0.34)</td><td class="num">4 / 8</td></tr>
+<tr><td>Epithelial cytotoxic reads</td><td class="num">12 / 15 (p 0.013)</td><td class="num">11 / 19</td></tr>
+<tr><td>Same, after the T-cell-read expectation</td><td class="num">8 / 15 (p 0.45)</td><td class="num">11 / 19</td></tr>
+<tr><td>NECTIN2 / PVR in new cells; CD226 in T/NK cells</td><td class="num">10 / 10 (padj 0.008); 6 / 6 (p 0.031)</td><td class="num">not both</td></tr>
+</tbody>
+</table>
+</div>
+<figure>
+<div class="panel"><img src="fig44_immune.png" width="3395" height="2365" alt="Programme and cell-mix changes inside T/NK cells per person, observed against expected epithelial cytotoxic reads, per-person epithelial cytotoxic change after three corrections, a heat map of ligand and receptor changes for hand-picked pairs, and tissue polyp-to-normal ratios."></div>
+<figcaption><b>Figure 44. The immune signal.</b> (a, b) Inside T/NK cells, polyp minus own normal per person. (c) Epithelial cytotoxic reads against the level expected from T-cell reads. (d) The epithelial rise before and after corrections. (e) Hand-picked ligand–receptor pairs; dot = significant. (f) Tissue sections, polyp against normal spots.</figcaption>
+</figure>
+<div class="verdict">
+<div>
+<h4>What holds</h4>
+<ul>
+<li>Serrated polyps carry more T-cell material: the epithelial rise is real as a read count and is not doublets.</li>
+<li>Inside T/NK cells, serrated polyps lean to more CD8 cells and more exhaustion markers.</li>
+<li>CXCL16 rises in new cells of both routes (13 / 15 and 10 / 10); NECTIN2 and PVR rise only in serrated new cells.</li>
+</ul>
+</div>
+<div>
+<h4>What does not</h4>
+<ul>
+<li>The epithelial cytotoxic signal is explained by T-cell reads (expected tracks observed, ρ 0.80); it is not epithelial expression.</li>
+<li>No shift to more cytotoxic T/NK cells is shown, and GZMA, GNLY and NKG7 do not rise inside serrated T/NK cells. Nothing survives correction at the main cell rule.</li>
+<li>Only 8 and 6 paired people; with 6 the smallest possible p is 0.031. This neither confirms nor refutes Chen 2021.</li>
+<li>Tissue sections show no route pattern (2 against 2 sections).</li>
+</ul>
+</div>
+</div>
+</section>
+</section>
+
+<!-- ============================ FINAL ============================ -->
+<section id="final">
+<h2>What this means for the final</h2>
+<h3>Safe to claim</h3>
+<ol>
+<li>Reading each polyp against the same person's lining recovers the two routes: Wnt targets up only in conventional polyps, gastric genes and TNF-α only in serrated. Use the pooled sets: <b>358 shared / 211 conventional-only / 155 serrated-only</b> (214 / 105 / 80 in every leave-one-out drop). Present this as a within-person confirmation of Chen 2021.</li>
+<li>The person's own healthy cells are what make detection work: 0.95 / 0.90 label-free, level with a supervised classifier; plain PCA with the own reference already gives 0.84 / 0.87. Quote these against the specimen floor of about 0.6 to 0.74.</li>
+<li>Within one polyp, rebuild error finds ASC (0.76–0.80) and hidden-layer distance finds SSC (0.81–0.89). This comparison is free of the specimen effect.</li>
+<li>Per-cell flags from own healthy cells are calibrated: at FDR 10 %, median 59 % of ASC and 95 % of SSC flagged, 3–4 % of healthy cells.</li>
+<li>ASC look most like the person's own stem cells (11 / 11 testable people, beating both nulls). SSC resemble absorptive cells only weakly.</li>
+<li>Marker genes call the route of all 7 Visium sections; the person's own cells find ASC that other people's cells miss in two adenomas.</li>
+<li>Drivers match the route in 7 people (Wnt hits 4 / 4 vs 0 / 3), and MSS / MSI carcinomas line up with the conventional / serrated routes in tissue (11 / 11, 6 / 9, AUROC 1.00). Both are confirmations.</li>
+<li>Ordinary cells change too, and only the gastric programme separates the routes among the 30 published programmes.</li>
+<li>The mechanism sentence per route: Wnt / β-catenin–TCF with LEF1, TCF7 and ASCL2 up in conventional polyps; NF-κB, AP-1 and cholesterol programmes with gastric regulators up in serrated polyps (G3).</li>
+<li>One biopsy against other people's healthy cells is called polyp or healthy at specimen AUROC 0.88, and its route in 29 / 35 with held-out gene sets (H1).</li>
+<li>In conventional polyps the paired change grows with polyp size, through the share of adenoma cells (H2).</li>
+<li>Shared polyp genes continue into MSS carcinoma about twice as often as random genes (50 / 267 vs 8.5 %), while Wnt targets stay at polyp level. State the 5 tumours and the unpaired design (G2).</li>
+</ol>
+<h3>Drop or reword</h3>
+<ul>
+<li>Replace the DIS-only route-specific counts 53 / 68 from the progress report with the pooled sets.</li>
+<li>Do not claim the lining predicts the polyp's change. Say instead: the lining carries a person-specific baseline, a polyp keeps about 40 % of it (exploratory), and the flow does not beat other people's polyps (12 / 33).</li>
+<li>Do not claim the healthy lining tells the route (E1 negative).</li>
+<li>Do not claim a field effect around the polyp.</li>
+<li>Healthy-reference detection does not transfer to Visium spots (E2 negative). Map the polyp with marker genes, own-reference DestVI or the route gene set.</li>
+<li>Do not name one best tissue signal. Mention the 8270_5 own-reference caveat if its AUC is shown.</li>
+<li>State the serrated cytotoxic signal as a direction that matches Chen 2021 and does not survive correction; mention ambient RNA. Drop interferon-high.</li>
+<li>Reword Detect: the per-cell 0.95 / 0.90 with an own reference is not a specimen-level result. At specimen level a pooled healthy reference of other people does as well or better (0.88 against 0.77), so do not say the own reference is what makes detection work (H1).</li>
+<li>Detection and the route call both need new cells; say that polyps with under 5 % new cells are missed (H1).</li>
+<li>Read immune genes in the serrated-only set (GZMA, GNLY) as T-cell material in the sample, not as epithelial expression (H3).</li>
+<li>Do not call serrated polyps interferon-high or conventional polyps MYC-high: neither appears against the person's own lining (G3).</li>
+<li>Do not claim a carcinoma-only gene list, or that route genes reverse in carcinoma; neither replicates (G2).</li>
+<li>Treat APC inside MSI cancers as an observation on 2 people (G1).</li>
+<li>Say the best Detect score was picked from about 30, and that two-polyp people weigh double in the gene fit.</li>
+<li>The progress report's 0.71 / 0.67 combined score and its reading against 0.5 are superseded by the own-reference scores and the specimen floor.</li>
+</ul>
+<h3>Open items</h3>
+<ul>
+<li>A fresh cohort to test the 40 % offset result, which was added after seeing the data.</li>
+<li>F4 random-drop control for the trimming check.</li>
+<li>Map: a spatial block bootstrap per section; a DestVI rerun with a larger own reference for 06134 (GPU).</li>
+<li>Ambient-RNA correction is not possible without empty droplets; MxIF CD8 staining exists only as images.</li>
+<li>HTA11_6801 has no exome data, so its genotype cannot be checked.</li>
+<li>The 253 exome call files on Synapse need a login: 209 open to any logged-in user. They would raise the driver-by-route test from 6 to 35 people. This is the owner's call.</li>
+<li>Four older scripts glob every capture in <code>ST_master</code>, which now holds carcinoma captures too. Restrict the glob to HTA11 polyp captures before any rerun (noted in <code>KNOWLEDGE.md</code>).</li>
+</ul>
+</section>
+
+<!-- ============================ SCRIPTS ============================ -->
+<section id="scripts">
+<h2>Scripts and where the numbers live</h2>
+<p>All derived tables are under <code>/nfs-stor/yuqi.lei/HTA11/derived/</code> (not in git). Python is <code>/nfs-stor/yuqi.lei/venvs/hta11/bin/python</code>; <code>DERIVED</code> below means the derived folder. Logs are in <code>/nfs-stor/yuqi.lei/HTA11/logs/</code>. Figure scripts run in seconds on the login node.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Group</th><th>Script</th><th>Usage</th><th>Output</th><th>Jobs of record</th></tr></thead>
+<tbody>
+<tr><td>Core</td><td><code>core_de.py</code> + <code>.sh</code>, <code>core_mito_pb.py</code></td><td><code>sbatch scripts/core_de.sh pooled</code>; <code>... lopo POOL</code>; <code>... lopo DIS</code>; <code>... mito</code></td><td><code>derived/core/{pooled,lopo,mito}/</code></td><td>455553, 455554, 455555, 455556</td></tr>
+<tr><td>Core</td><td><code>core_matching_null.py</code> + <code>.sh</code></td><td><code>sbatch scripts/core_matching_null.sh</code></td><td><code>derived/core/matching/</code></td><td>455559</td></tr>
+<tr><td>Core</td><td><code>core_summary.py</code>, <code>make_core_figures.py</code></td><td><code>python scripts/core_summary.py DERIVED</code>; <code>make_core_figures.py DERIVED figures</code></td><td><code>derived/core/summary/</code>; fig30–32</td><td>login node</td></tr>
+<tr><td>Detect</td><td><code>detect_supervised.py</code> + <code>.sh</code>, <code>detect_common.py</code></td><td><code>sbatch scripts/detect_supervised.sh [--test]</code></td><td><code>derived/detect/</code></td><td>455557</td></tr>
+<tr><td>Detect</td><td><code>detect_tables.py</code>, <code>detect_conformal.py</code>, <code>detect_genes.py</code>, <code>make_detect_figures.py</code></td><td><code>detect_tables.py DERIVED DERIVED/detect</code> (D1, D3); <code>detect_conformal.py</code> (D2); <code>detect_genes.py</code> (D4); <code>make_detect_figures.py DERIVED/detect figures</code></td><td><code>derived/detect/d1_*</code> to <code>d4_*</code>; fig23–25</td><td>login node</td></tr>
+<tr><td>Predict</td><td><code>predict_ladder.py</code> + <code>.sh</code></td><td><code>sbatch scripts/predict_ladder.sh pca,scvi_saved</code>; <code>... scvi</code></td><td><code>derived/predict/predict_cells_*.tsv</code></td><td>455564, 455565</td></tr>
+<tr><td>Predict</td><td><code>predict_direct.py</code> + <code>.sh</code></td><td><code>sbatch scripts/predict_direct.sh</code></td><td><code>derived/predict/direct_*.tsv</code></td><td>455566</td></tr>
+<tr><td>Predict</td><td><code>predict_summary.py</code>, <code>make_predict_figures.py</code></td><td><code>predict_summary.py predict/</code>; <code>make_predict_figures.py predict/ figures</code></td><td>summary tables; fig26–27</td><td>login node</td></tr>
+<tr><td>Map</td><td><code>map_analysis.py</code> + <code>.sh</code>, <code>make_map_figures.py</code></td><td><code>sbatch scripts/map_analysis.sh</code>; <code>make_map_figures.py DERIVED/map figures</code></td><td><code>derived/map/</code>; fig28–29</td><td>455550</td></tr>
+<tr><td>E1</td><td><code>extra_route_from_healthy.py</code> + <code>.sh</code>, <code>make_extra_e1_figure.py</code></td><td><code>sbatch scripts/extra_route_from_healthy.sh [--test]</code></td><td><code>derived/extra_e1/</code>; fig33</td><td>455616</td></tr>
+<tr><td>E2</td><td><code>extra_spot_anomaly.py</code> + <code>.sh</code>, <code>make_extra_e2_figure.py</code></td><td><code>sbatch scripts/extra_spot_anomaly.sh [--test]</code></td><td><code>derived/extra_e2/</code>; fig34</td><td>455626</td></tr>
+<tr><td>F1</td><td><code>extra_drivers.py</code>, <code>make_extra_f1_figure.py</code></td><td><code>extra_drivers.py WES_DIR DERIVED HALLMARK_GMT DERIVED/extra_f1</code> (login node, under a minute)</td><td><code>derived/extra_f1/</code>; fig35</td><td>login node</td></tr>
+<tr><td>F2</td><td><code>extra_cancer_routes.py</code> + <code>.sh</code>, <code>make_extra_f2_figure.py</code></td><td><code>sbatch scripts/extra_cancer_routes.sh {download|scrna|abnormal|visium|genes|mlh1|all}</code></td><td><code>derived/extra_f2/</code>; fig36</td><td>455670, 455682, 455683, 455684, 455690, 455702</td></tr>
+<tr><td>F3</td><td><code>extra_neighbourhood.py</code> + <code>.sh</code>, <code>make_extra_f3_figure.py</code></td><td><code>sbatch scripts/extra_neighbourhood.sh</code></td><td><code>derived/extra_f3/</code>; fig37</td><td>455686</td></tr>
+<tr><td>F4</td><td><code>extra_within_state.py</code> + <code>.sh</code>, <code>make_extra_f4_figure.py</code></td><td><code>sbatch scripts/extra_within_state.sh {cells | de primary | de trim | summary}</code>; <code>make_extra_f4_figure.py DERIVED figures</code></td><td><code>derived/extra_f4/{de,cells,summary}/</code>; fig38</td><td>455675, 455677, 455680, 455694</td></tr>
+<tr><td>G1</td><td><code>extra_drivers_expanded.py</code> + <code>.sh</code>, <code>make_extra_g1_figure.py</code></td><td><code>sbatch scripts/extra_drivers_expanded.sh</code></td><td><code>derived/extra_g1/</code>; fig39</td><td>456508</td></tr>
+<tr><td>G2</td><td><code>extra_progression.py</code> + <code>.sh</code>, <code>make_extra_g2_figure.py</code></td><td><code>sbatch scripts/extra_progression.sh [--test]</code></td><td><code>derived/extra_g2/</code>; fig40</td><td>456478</td></tr>
+<tr><td>G3</td><td><code>extra_regulators.py</code> + <code>.sh</code>, <code>make_extra_g3_figure.py</code></td><td><code>sbatch scripts/extra_regulators.sh [--test]</code>; <code>extra_regulators.py ora|summary DERIVED</code></td><td><code>derived/extra_g3/</code>; fig41</td><td>456465</td></tr>
+<tr><td>H1</td><td><code>extra_specimen_call.py</code> + <code>.sh</code>, <code>make_extra_h1_figure.py</code></td><td><code>sbatch scripts/extra_specimen_call.sh [--test]</code></td><td><code>derived/extra_h1/</code>; fig42</td><td>457193</td></tr>
+<tr><td>H2</td><td><code>extra_histology.py</code> + <code>.sh</code>, <code>make_extra_h2_figure.py</code></td><td><code>sbatch scripts/extra_histology.sh {portal | deseq [--test]}</code></td><td><code>derived/extra_h2/</code>; fig43</td><td>457181, 457188</td></tr>
+<tr><td>H3</td><td><code>extra_immune.py</code> + <code>.sh</code>, <code>make_extra_h3_figure.py</code></td><td><code>sbatch scripts/extra_immune.sh [--test]</code></td><td><code>derived/extra_h3/</code>; fig44</td><td>457204</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<footer>
+<p>Built from <code>report/12_04_report.md</code> and <code>report/12_04_record.md</code> (week ending 2026-12-04). Figures are copies of <code>figures/fig23</code> to <code>fig38</code>.</p>
+</footer>
+
+</main>
+</body>
+</html>
