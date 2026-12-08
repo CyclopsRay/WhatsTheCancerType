@@ -690,3 +690,12 @@ Done (deck version 1796752747-5760; local sources `presentation/final_talk/`):
   (`visium_mapping/mapping_summary.tsv` asc_in_adenoma 0.0), which looks like an artifact and is not
   explained. Numbers: AUC polyp vs normal spots, own / other: 0.62 / 0.47, 0.66 / 0.54 (conv.),
   0.64 / 0.57, 0.85 / 0.92 (serr.). New 3-column figure drafted: `figures/talk_map.png`.
+
+## 2026-12-09 — Git: pushed and merged to main; per-person genotype lines public (owner)
+
+- Commit 437e80e pushed to `midterm-feasibility` and fast-forwarded into `main` (both pushed).
+  `my_report.pdf` and the v2 midterm pptx are git-ignored (owner files).
+- Before pushing, flagged that the repository is public and 4 lines of report/12_11_report.md link
+  participant IDs to driver mutations from the governance-held exome VCFs. **Owner decision: publish
+  as is; the repository will be made private when the project ends (in a few days).** The VCF files
+  themselves stay on /nfs-stor only.

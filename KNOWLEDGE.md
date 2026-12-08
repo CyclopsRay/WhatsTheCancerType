@@ -49,6 +49,8 @@
   `derived/extra_g1/g1_synapse_auth_probe_2026-12-08.tsv`. **Owner decision 2026-12-08: download the
   209 anyway** (record 12_11, with the obligations: /nfs-stor only, never in git or a shared page,
   delete if HTAN asks, still write to the HTAN Help Desk). The other 44 answer 403: do not try.
+  Owner 2026-12-09: person-level driver calls in the reports may be public in git until the repo goes
+  private at project end; the VCF files themselves never go into git.
 - **The exome VCF batches mix genome builds**: MAP / SG / WD files are hg19 (contigs `1`, chr1
   249,250,621), MPP / S files are hg38 (`chr1`, 248,956,422). All are Mutect2 tumour vs matched blood,
   FilterMutectCalls, PASS only, normal column removed, no annotation. Read the build from each file;
