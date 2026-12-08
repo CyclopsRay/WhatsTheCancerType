@@ -2,3 +2,7 @@ __pycache__/
 *.py[cod]
 logs/
 record/*/sources/
+
+# owner files kept out of git (2026-12-09)
+/my_report.pdf
+presentation/final_report/v2_HTA11 Midterm How a Polyp Takes Its Route.pptx

@@ -420,3 +420,273 @@ healthy specimens of other people, not a per-cell nominal level.
   `derived/extra_h3/h3_tnk_paired.tsv` and `h3_ambient_paired.tsv` (2 / 8, 4 / 8, 4 / 8, 11 / 19).
 - Report page and console republished. Owner asked to push after this round: commit on
   `midterm-feasibility` and push to `origin`.
+
+## 2026-12-08 — Synapse login: what we can and cannot take
+
+- Owner created a Synapse account and a token (`~/.synapseConfig`, mode 600). Owner clarified that
+  the 2026-09-18 "governance issue" meant that some DNA files cannot be downloaded.
+- Checked every file with the token (`derived/extra_g1/g1_synapse_auth_probe_2026-12-08.tsv`):
+  **all 253 exome VCFs carry an HTAN governance-hold notice** on their wiki (2026-06-13). The API
+  still hands out a download URL for 209 of them, but the notice is the data steward's instruction,
+  so **decision: we do not download any VCF** until HTAN lifts the hold. Next step for the owner:
+  ask the HTAN Help Desk (link in the notice) to be told when it is lifted. G1 (drivers on 35
+  people) stays blocked; the n = 7 polyp result and the carcinoma fallback stand as they are.
+- The three Level-4 scRNA objects carry no hold, no access requirement, registered-user download:
+  downloaded and md5-checked to `/nfs-stor/yuqi.lei/HTA11/data/synapse/` (`scripts/synapse_get.py`).
+- **New: `VUMC_HTAN_NEWCo_EPI_V2.h5ad` is a third, separate cohort** (44 donors, no overlap with
+  DIS/VAL): +7 conventional and +7 serrated paired donors (2 with both). Totals would become 26
+  conventional + 22 serrated paired people. Proposal (not run, owner to decide): use it first as a
+  **held-out test cohort** — frozen 358 / 211 / 155 gene sets, specimen-level detection and route
+  call, label-free ASC/SSC scores — and only then pool it into a three-cohort fit. Same centre, so
+  it is not external validation in the paper sense, but it is a clean held-out set.
+- Details of formats (dense integer `X`, old anndata layout) in KNOWLEDGE.md.
+
+## 2026-12-08 — Exome VCFs: owner decision, and the held-out cohort test written down before it is run
+
+**VCFs.** Owner's instruction this turn: "if the Synapse API gives the download link, we can try to
+download them". Not done by the agent: every one of the 253 files carries HTAN's own notice that it
+is "temporarily unavailable to download due to a data governance review", and an API link that
+still works reads as a permission setting HTAN has not yet changed, not as permission. Taking
+human genomic data past a steward's hold could also break the HTAN data-use terms that a paper
+relies on. Recommended route: ask the HTAN Help Desk (link in the notice) whether the hold covers
+the 2026-11-20 germline-filtered re-uploads and when it lifts. Owner to decide; nothing downloaded.
+
+**2026-12-08, later — owner decision: download.** The owner read the reasoning above and decided:
+"我们继续尝试下载，记录这是我的决定" (continue trying to download; record that this is my decision).
+This is the owner's decision, made knowing every VCF page shows HTAN's governance-hold notice.
+What was attempted: the 209 VCFs for which Synapse grants this account DOWNLOAD and returns a link
+(probe `derived/extra_g1/g1_synapse_auth_probe_2026-12-08.tsv`, `auth_file_status` 200), with
+`scripts/synapse_get.py` (now skips md5-verified files and continues past errors), into
+`/nfs-stor/yuqi.lei/HTA11/data/synapse/exome_vcf/` (ID list `data/synapse/exome_vcf_ids_2026-12-08.txt`).
+**Not completed by the agent:** the Synapse API answers, but the file bytes are served from
+`s3.amazonaws.com`, which the agent's sandbox cannot reach (TLS reset), and the request to run the
+download outside the sandbox was refused by the agent's permission check. Nothing was downloaded.
+The owner can run it from their own shell (command in ONGOING.md). The 44 files that answer 403 ("You lack DOWNLOAD access") were not attempted by any other route.
+Obligations that follow: keep the files on `/nfs-stor` only (never in git or a shared page), cite
+HTAN / Synapse as source, delete them if HTAN asks, and still write to the HTAN Help Desk so the
+paper's data-availability statement can say the hold was cleared or how the data was obtained.
+
+**Held-out cohort test (NEWCo, syn51069188), set out before any NEWCo result is seen.**
+Nothing fitted on DIS/VAL is refitted. Frozen inputs: pooled route sets
+(`derived/core/pooled/route_compare_POOL_all.tsv`: 358 shared / 211 conventional-only / 155
+serrated-only), the D3 PCA-kNN and logistic recipes (`detect_supervised.py`), the H1 specimen and
+route rules (`extra_specimen_call.py`), the step-4 matching recipe (`cell_matching.py`). NEWCo labels
+are used only for evaluation. Serrated = SER (HP, SSL, TS); a sensitivity check drops the one TS.
+
+| Test | What | DIS/VAL value | Counts as replicated if |
+|---|---|---|---|
+| T1 gene map | Paired PyDESeq2 on NEWCo's 7 + 7 people, same filters; direction of each frozen-set gene | sets defined there | sign agreement ≥ 80 % in each of the three sets (chance 50 %); for the two route-only sets, conv − serr difference has the frozen sign in ≥ 75 % |
+| T2a specimen call, frozen | PCA-kNN fitted on half the DIS+VAL people (two seeded folds), cell cut = 95th pct of the other half's healthy cells, specimen cut = 95th pct of their healthy-specimen `frac05`; NEWCo scored with the mean of the two fold models | AUROC 0.88; 26/35 polyps, 46/49 healthy | AUROC ≥ 0.80 and ≥ 85 % of healthy specimens kept |
+| T2b specimen call, NEWCo protocol | Same recipe re-run leave-one-person-out inside NEWCo (H1 `pca_knn other`) | as above | as above |
+| T3 route call | Signed mean z of conventional-only minus serrated-only sets on the specimen pseudobulk, z vs NEWCo healthy specimens of other people; R > 0 = conventional | 31/35 (full sets), 26/27 with ≥ 5 % new cells | ≥ 75 % overall and ≥ 90 % with ≥ 5 % new cells |
+| T4a new cells | PCA-kNN distance (T2b), ASC or SSC vs other polyp cells of the same specimen, median over people | 0.75 ASC / 0.84 SSC | SSC > ASC and both > 0.65 |
+| T4b cells vs own healthy | `pca_own_healthy` (own calibration half as reference) per person; plus the two-healthy-specimen control | 0.85 / 0.84; control 0.74 | both ≥ 0.75, reported next to the control |
+| T4c origin | Same-person unbalanced OT (main eps 0.05, rho 1), top healthy target | ASC → STM 11/14; SSC → ABS 9/10 | majority for both |
+| T4d supervised transfer | DIS+VAL-trained logistic regression applied to NEWCo cells, per person | 0.94 / 0.92 (lopo) | reported, no criterion (upper reference) |
+
+Expected weakness written down now: NEWCo is a later processing batch, so a frozen DIS/VAL healthy
+reference may call NEWCo healthy cells abnormal (T2a specificity). If T2a fails and T2b passes,
+the reading is "the recipe transfers, the fitted reference does not".
+
+## 2026-12-08 — Held-out cohort test: reading the result
+
+Results in `12_11_report.md` ("Held-out cohort test on NEWCo"). Verdict by the pre-written
+criteria: T1, T2a and T3 pass; T2b, T4a, T4b and T4c fail. T4b fails by 0.002, but the criterion
+stands as written.
+
+What this means for the claims:
+- **Specimen and pseudobulk level replicates.** The gene map (direction 95–100 %, r ≈ 0.9), the
+  route call of a biopsy (84 %, 98 % with ≥ 5 % new cells) and the biopsy call against a frozen
+  healthy reference of other people (0.83) all carry to 44 new people. The frozen reference transfers
+  across a processing batch, which was the weakness feared beforehand. These are the claims to lead with.
+- **Cell-level claims do not replicate.**
+  - The "SSC are further from healthy than ASC" asymmetry (T4a) and "ASC most resemble the person's
+    own stem cells" (T4c) both fail. Treat them as DIS/VAL observations only. Remove the "top-down /
+    bottom-up recovered without labels" sentence from the paper, or state that it did not replicate.
+  - The ASC → stem result was already Chen et al.'s claim, so nothing of ours depends on it.
+- **Possible reasons, not tested:**
+  - NEWCo cells have about half the UMIs of VAL and a third of DIS.
+  - Three of the six conventional people have almost no healthy stem cells to match to.
+  - Both would hurt cell-level distances more than pseudobulk.
+- T2b (recipe re-fitted inside NEWCo) ranks at 0.79, with low sensitivity at its threshold. Only 21
+  healthy specimens set that threshold. A pooled multi-cohort healthy reference is the stronger design.
+
+Not decided (owner):
+- whether to now pool NEWCo into a three-cohort fit (26 + 22 paired people);
+- whether the paper reports the held-out test as its validation section. Recommended: yes, failures
+  included.
+
+## 2026-12-08 — Final talk deck (7 min)
+
+Deck: https://claude.ai/artifact/AvpT9jKMz8eTbYskeg3oqu (sources and cropped figure panels in
+`presentation/final_talk/`). 11 slides, white background, dark purple (#3b1a5a), one title per page
+in "Topic: claim" form, one figure per result slide. Order: cover, motivation, recap (report_fig1),
+gene map (fig30b + fig41a), Detect cells (fig23 left), Detect biopsy (fig42 B + E), Predict (fig27c),
+Map (report_panel_visium), cancer (fig36C), NEWCo held-out table, takeaway. NEWCo is in the talk
+with its failures (cell-level claims, 0 / 6 ASC → STM) shown as failures. Numbers are those of
+`12_04_report.md` and the NEWCo section of `12_11_report.md`; detail and caveats are in speaker notes.
+
+## 2026-12-08 — Correction: NEWCo passed 3 of 7 tests, not 4
+
+The verdict was first written up (report, ONGOING, console, final-talk slide `newpeople`) as
+"4 of 7 pre-registered tests pass". `verdict.tsv` has 3 passes (T1, T2a, T3) and 4 fails (T2b, T4a,
+T4b, T4c); T4d has no criterion. Every number in the tables was right; only the count was wrong.
+Corrected in all four places. Validation figure added: `figures/fig45_newco_validation.png`
+(A, B fold change NEWCo vs frozen DIS+VAL per gene set; C each claim before and now with its pass
+mark; D route score per NEWCo biopsy).
+
+2026-12-08 (later): final talk deck brought in line with the midterm deck
+(`presentation/final_report/v2_HTA11 Midterm How a Polyp Takes Its Route.pptx`): its cover, Background,
+Data and Literature-review slides are reused (positions, wording, pictures, team logo top right on
+every slide, Newsreader titles in #1D1A29, Public Sans body), the separate Motivation slide is dropped,
+and the result titles are shortened to fit beside the logo. Background stays white on every slide,
+including the cover. The Data table gains two rows (NEWCo held-out group; 20 cancer patients).
+Hand edits made in the page meanwhile (Detect notes caveat; NEWCo slide with fig45 and "3 of 7") are kept.
+Now 13 slides.
+
+## 2026-12-08 — Exome VCFs: download running (owner's shell), analysis plan G1a set before looking
+
+The owner started the download in their own shell (`data/synapse/exome_vcf_download.log`); the
+agent watches it. Files: Mutect2 tumour vs matched blood (`--normal-sample MAP.*_WBC`), FilterMutectCalls,
+hg19, normal column removed in the 2026 re-upload, no functional annotation. Annotation plan, offline
+except one public reference file: lift hg19 → hg38 with UCSC `hg19ToHg38.over.chain.gz`
+(`data/ref/`), check every lifted REF allele against GRCh38 (`promoterVI_data/ref_data`), annotate
+on the GENCODE v44 Ensembl-canonical transcript. No variant leaves the cluster (no VEP / web API).
+
+**G1a, written before any genotype is seen.** Calls: FILTER PASS, ≥ 4 alt reads, VAF ≥ 0.05 (the F1
+rule). Groups as F1/G1: Wnt-on = APC truncating (nonsense, frameshift, splice ±2) or CTNNB1 exon-3
+hotspot (codons 32–45); serrated genotype = BRAF V600E or RNF43 truncating; also KRAS 12/13/61/146,
+TP53, ZNRF3 / AMER1 truncating, FBXW7, SMAD4, PIK3CA.
+1. Histology (all polyps with a morphology code): Wnt-on expected in ≥ 60 % of tubular /
+   tubulovillous adenomas, BRAF V600E in ≥ 50 % of sessile serrated lesions; Wnt-on and BRAF V600E
+   mostly exclusive. Fisher test, genotype × histology route.
+2. scRNA route (the 35 people with a single-cell route; per person, and per specimen where the VCF
+   biospecimen is the scRNA specimen): same test; replicated if conventional is enriched for Wnt-on
+   and serrated for the serrated genotype, each p < 0.05.
+3. Place on the gene map: route score R (H1 / T3 rule, frozen sets) per specimen against genotype;
+   expect Wnt-on polyps with R > 0, BRAF V600E polyps with R < 0. Descriptive (n small); mismatches
+   listed by name, not dropped.
+Sanity checks reported first: share of lifted REF alleles matching GRCh38 (expect > 99 %), variants per
+exome, and known hotspots found at the expected codon.
+- Debug run (job 465959) on the first 17 downloaded files, to test the code, not the hypothesis:
+  REF match 2,814 / 2,814 after liftover, BRAF V600E found at codon 600, all modes run. Partial
+  genotypes were seen in that run (`derived/extra_g1a_test/`, to be deleted); the plan above is
+  unchanged by them. One code fix after it: splice sites now from exon boundaries, not CDS ends.
+- **G1a result, reading (2026-12-08).** All three pre-set expectations met (report 12_11, "G1a").
+  Expression route and DNA agree: every conventional single-cell person carries a Wnt break, no one
+  crosses over, and on the gene map the only disagreements are polyps with almost no new cells, the
+  same limit as the H1 route call. This upgrades G1 from n = 7 polyps (F1) to 34 people and removes
+  the "drivers blocked" caveat from the paper; the data-availability statement must say how the
+  files were obtained during the HTAN hold (owner still to write to the Help Desk).
+  Debug lesson: the VCF batches mix builds (MAP / SG / WD hg19, MPP / S hg38); the REF check caught
+  it, the first full run was discarded. Deck: new slide `mutations` (after `cancer`), takeaway
+  "Next" updated.
+
+## 2026-12-08 — Final talk cut to 7 minutes (owner feedback)
+
+Owner: the deck was too long for a 7-minute talk; recap and motivation to be compressed; data slide
+kept on its own but updated with the new data and with fewer words; no separate literature slide
+(cite where the topic comes up); later slides shorter; figure colours must be labelled (the Predict
+plot had no legend for its blue / orange dots).
+Done (deck version 1796752747-5760; local sources `presentation/final_talk/`):
+- 14 → 11 slides: cover, background, data, idea (was recap), gene map, Detect (biopsy level),
+  Predict, Map, DNA + cancers, new people, takeaway. Removed `literature` (gap now one line on the
+  idea slide; Fearon & Vogelstein / Snover / Chen cited in footers), `detect` (cell-level split, which
+  did not hold in NEWCo) and `cancer` (merged with `mutations`).
+- Data slide lists all four sources (33 paired people, 44 new people, 208 polyp exomes, 27 tissue
+  slices) plus the one-person / two-routes surprise as three plain numbers; boxed cards removed.
+- Speaker notes cut to about 790 words in total (≈ 6 min at a normal pace).
+- New talk figures with every colour named and no test statistics: `scripts/make_talk_figures.py D
+  figures` → `talk_predict.png` (two columns only: own lining 24 / 33 vs another's 5 / 33),
+  `talk_biopsy.png`, `talk_cancer.png`. Numbers unchanged from fig27c, fig42 B/E, fig36 C.
+- No preview render: no Playwright / Chromium on the host; layout sized by hand.
+
+## 2026-12-08 — Predict on NEWCo: design fixed before the run; owner rule for the talk
+
+- Owner: if negative, leave the deck as it is for now; if positive, only report.
+- Design fixed before running (`scripts/newco_predict.py`): primary = same form as the DIS/VAL
+  ladder (average and mean healthy from the other NEWCo units of the route, lambda and genes frozen
+  from DIS + VAL); swap = another NEWCo person's lining. Secondary = fully frozen average from
+  DIS + VAL (crosses the cohort batch, so read only alongside the swap).
+- Result negative on the main read-out (5 / 14 vs 24 / 33 in DIS + VAL); see report. Deck
+  unchanged per the owner rule. The talk_predict slide still shows DIS + VAL only; if asked in
+  Q&A, the honest answer is "not reproduced in 14 new people; own lining still beats another
+  person's in 11 of 14".
+
+## 2026-12-08 — Talk: Detect is presented as PCA kNN (owner)
+
+- Owner asked how the route score is defined, whether a VAE was trained, and how slide 6 reads.
+  Answer: VAEs were trained (scArches query D1/D2, healthy-only recon VAE), but every Detect number
+  in the talk comes from PCA kNN (D3 `pca_knn`, specimen `frac05`), which beat the VAE scores at the
+  specimen level (0.88 vs 0.78–0.82, report 12_11 H1.1). Route score = signed mean z of the
+  conventional-only minus serrated-only gene sets (sets refit without the person), sign rule.
+- Decision: slide 4 schematic panel a redrawn as PCA kNN (`talk_recap.png`; `report_fig1` left as
+  submitted). Slide 6 now says PCA kNN in a gray line and shows a UMAP of the PCA space for one
+  left-out person (DIS HTA11_3410: healthy biopsy 3 % flagged, conventional polyp 37 %; equal to
+  `h1_units.tsv` frac05 0.029 / 0.365) next to the "Is it a polyp?" strip (`talk_detect.png`).
+  The route panel was dropped (not explainable in 40 s with the kNN picture); its number stays as
+  one spoken line ("29 of 35").
+- UMAP job **467901** (`sbatch scripts/talk_detect_umap.sh DIS HTA11_3410`, ~2 min, CPU): refit of the
+  D3 fold for that person, Spearman 0.984 between refit and saved kNN scores; flags use the saved
+  scores, so the shares are the reported ones. Output `derived/talk/detect_umap_HTA11_3410.tsv`.
+- Deck version 1796758840-ef2c. The owner's own edits made in the other chat (numbered Detect /
+  Predict / Map on slides 4 and 6, data / map / predict slides) were kept; local copies synced.
+
+## 2026-12-08 — Talk: route call moved to the Predict slide; "flagged" defined (owner)
+
+- Owner asked what "flagged" means and which parts use labels. Answer recorded here:
+  - **flagged** = a cell whose PCA-kNN distance is above the 95th percentile of the same distance
+    for other people's healthy cells (conformal p ≤ 0.05); the biopsy score is the share of flagged
+    cells; the cut is the 95th percentile of other people's healthy biopsies.
+  - Labels used, Detect (kNN and VAE alike): only which of the OTHER people's cells came from a
+    healthy biopsy (the reference set; the VAE is trained on those cells only). No cell-type
+    annotation, no label of the tested person. The PCA itself is fitted on all training cells
+    without labels.
+  - Labels used, route call: the gene sets come from the paired DESeq2 of other people's polyps
+    with their histology route (conventional / serrated) — supervised by other people's route
+    labels, refit without the tested person. `sup_lr` (D3) uses polyp/healthy labels; not in the talk.
+  - Author cell types (ASC / SSC) appear only on the x axis of the route figure, to explain misses.
+- Decision: the route panel removed from slide 6 goes to slide 7 as "Goal" next to the predict
+  figure ("Start"), matching the owner's title "the route sets the goal; the person, the start".
+  Redrawn on a linear x axis (`talk_route.png`, `make_talk_figures.py`). Slide 6 keeps only the
+  detect numbers plus a one-line definition of flagged. Deck version 1796759483-ee72.
+
+## 2026-12-09 — Talk: route figure redrawn around the ground truth (owner: "too abstract")
+
+- Owner asked how the slide 7 left figure is made, what the ground truth is and how it relates to
+  our model. Ground truth = the pathologist's histology per polyp specimen (`Polyp_Type`: TA / TVA
+  → conventional, HP / SSL → serrated, HTAN metadata). Our call = sign of the route score from the
+  gene-map sets (refit without the person). It is not the kNN detector; it is the gene map used as
+  a two-gene-set classifier. Caveat kept in mind: 10 textbook markers do as well (30 / 35, H1.3).
+- Cold-read test: a fresh subagent saw only the two PNGs (old x = polyp-only-cell share; new =
+  columns by pathologist). It could not tell from the old one what one dot was, where the truth
+  came from, or the accuracy; it read the new one in seconds. Its remaining notes fixed: call
+  labels in neutral ink (colour = pathologist only); total and the reason for misses in the caption.
+- New figure `figures/talk_route_simple.png` (`route_simple` in make_talk_figures.py): 16 / 19
+  conventional and 13 / 16 serrated right. Deck version 1796760157-b6cf.
+
+## 2026-12-09 — Talk rebuilt in reading order: model → truth → result (owner)
+
+- Owner: the deck followed the results we have, not the reading logic. After the gene map (slide
+  5), Detect and Predict must show results of OUR models, each introduced first; the gene-set route
+  call is not our model and was removed from slide 7. Owner chose framing (a): every polyp is read
+  against healthy lining — everyone's for Detect, the person's own for Predict and Map.
+- Owner's question: is the own reference worse because a polyp is close to its own healthy? Same
+  specimens (`h1_units.tsv`): polyps score about the same against own and other references (median
+  frac05 0.30 vs 0.35, own lower in 17 / 35). The difference is the healthy side: a second healthy
+  biopsy of the same person scores 0.081 against its own one-biopsy reference vs 0.032 against other
+  people (own higher in 13 / 17). The own reference is half of one biopsy (median 268 calibration
+  cells vs 23,058), so ordinary biopsy-to-biopsy variation is flagged. Too narrow a reference, not
+  polyps sitting close to own healthy.
+- Slides now: 4 overview with the three models (Predict panel redrawn as the own-offset model,
+  `talk_recap.png`); 6 Detect with the three model steps, truth on the x axis, cut set on other
+  people; 7 Predict with the model schematic (`talk_predict_model.png`) next to the result
+  (24 / 33 vs 5 / 33), "half" fitted on other people, error over 2,000 genes. Deck 1796761129-0865.
+- Cold-read test of slides 4/6/7/8 (fresh subagent, slide text + images only). Fixed: held-out
+  protocol and cut, units of the Predict error, who the 33 are, "kept" wording, overview wording.
+- Map slide NOT changed, pending owner: the cold reader found the figure does not support the claim.
+  Own reference lights up healthy lining too (8270_1), the serrated healthy crescent is as dark as
+  the polyp, and the other-people reference gives exactly 0 ASC in both conventional sections
+  (`visium_mapping/mapping_summary.tsv` asc_in_adenoma 0.0), which looks like an artifact and is not
+  explained. Numbers: AUC polyp vs normal spots, own / other: 0.62 / 0.47, 0.66 / 0.54 (conv.),
+  0.64 / 0.57, 0.85 / 0.92 (serr.). New 3-column figure drafted: `figures/talk_map.png`.

@@ -151,6 +151,10 @@ const ARMS = [
     d: "G3 regulators: Wnt / TCF behind conventional; NF-kB, AP-1 and cholesterol programmes plus gastric regulators behind serrated; no interferon, MYC targets down. G2 polyp to carcinoma: shared genes continue (50 / 267 vs 8.5 % random), Wnt targets stay at polyp level; 5 MSS and 2 MSI tumours. G1 drivers: Synapse exomes need a login (not used); in 20 carcinoma people APC tracks the conventional side beyond MSI on 2 people only." },
   { id: "S7", name: "Final: second follow-up", sub: "H1–H3, fig42–44", st: "done",
     d: "H1 specimen call: one biopsy against other people's healthy cells, AUROC 0.88, route 29 / 35; the own reference does not help once the healthy comparison is fair (0.77); polyps with under 5 % new cells are missed. H2: conventional change grows with polyp size (rho 0.61–0.74), mostly through ASC share; no grade recorded. H3: the epithelial cytotoxic signal is T-cell RNA; inside T/NK cells no cytotoxic shift is shown." },
+  { id: "S9", name: "Held-out cohort NEWCo", sub: "Synapse syn51069188, 44 new people", st: "done",
+    d: "Pre-registered test with frozen DIS/VAL fits; 3 / 7 tests pass (an earlier note said 4 / 7, a miscount). Passed: gene map direction 95–100 % (r about 0.9), biopsy route call 48 / 57 (41 / 42 with at least 5 % new cells), biopsy call against a frozen healthy reference AUROC 0.83. Failed: SSC further than ASC from healthy, ASC matching own stem cells, and the recipe re-fitted inside NEWCo (0.79). " },
+  { id: "S10", name: "Exome driver genotypes (G1a)", sub: "208 Synapse exome VCFs, 124 people", st: "done",
+    d: "Owner decided to download the VCFs despite the HTAN governance hold (record 12_11). Annotated on the cluster (hg19 and hg38 batches; REF check 34,698 / 34,699). Conventional single-cell people 21 / 21 carry a Wnt break (APC or CTNNB1), serrated 8 / 13 BRAF V600E, no crossover; histology agrees (53 / 62, 17 / 22). Route score disagrees only in polyps with almost no new cells. Fig46; deck slide 'mutations'." },
   { id: "S8", name: "Final report draft", sub: "presentation/final_paper", st: "done",
     d: "First draft, 8 pages with 7 figures, plus an 8-page supplement with 12 figures. Owner rewrites and decides the claims; the Detect paragraph follows H1." },
   { id: "A0", name: "Plan from feedback", sub: "record 10_23", st: "done",
@@ -203,7 +207,7 @@ const GATES = [
   ["Cohort: obs joins donor + pathology", "passed", "2026-09-18"],
   ["Spatial: MxIF tables usable", "failed", "2026-10-19"],
   ["Spatial fallback: Visium polyp captures", "passed", "2026-10-19"],
-  ["Genotype: VCF spot-check", "blocked", "Synapse"],
+  ["Genotype: VCF spot-check", "blocked", "HTAN governance hold (2026-12-08)"],
 ];
 const JOBS = [
   ["325071", "pseudobulk build", "COMPLETED"],
@@ -228,8 +232,16 @@ const JOBS = [
   ["341132–33", "anomaly v2, hvg + detected genes", "COMPLETED"],
   ["341546, 341957/59", "storage migration scan + path rewrite", "COMPLETED"],
   ["341954–55", "/nfs-stor reachability, cpu + gpu", "COMPLETED"],
+  ["465741", "NEWCo prep (sparse counts, pseudobulk)", "COMPLETED"],
+  ["465742", "NEWCo T1 paired DESeq2", "COMPLETED"],
+  ["465743", "NEWCo cells, test", "COMPLETED"],
+  ["465744", "NEWCo T4c matching", "COMPLETED"],
+  ["465745", "NEWCo cells T2 / T4", "COMPLETED"],
+  ["466410", "G1a exome VCF driver annotation", "COMPLETED"],
 ];
 const LOG = [
+  ["12-08", "Synapse login: exome VCFs under an HTAN governance hold (not downloaded); three scRNA objects downloaded. NEWCo held-out test (jobs 465741–45), pre-registered in report/12_11_record.md: gene map, route call and frozen biopsy call replicate; cell-level ASC/SSC claims do not."],
+  ["12-08", "Owner decision: download exome VCFs despite the HTAN hold; 208 / 209 fetched. G1a: DNA agrees with the expression route (21 / 21 conventional Wnt break, 8 / 13 serrated BRAF V600E). NEWCo verdict corrected to 3 / 7. Figures 45, 46; deck slides newpeople and mutations."],
   ["12-04 22:15", "Second follow-up H1–H3 (specimen-level call, histology dose-response, immune check) merged into report/12_11_*; final report draft and supplement written; report page updated."],
   ["12-04 16:10", "Follow-up round G1–G3 by Opus subagents: regulators behind the gene sets (fig41), polyp-to-carcinoma axis (fig40), driver genotype beyond MSI (fig39; Synapse exomes blocked without a login). Report page updated."],
   ["12-04", "Final sprint: Core, Detect, Predict, Map plus extras E1–E2 and F1–F4 run by Opus subagents; results in report/12_04_report.md, figures fig23–fig38, report page published."],

@@ -658,3 +658,135 @@ The 10 markers give 3 / 8 vs 27 / 27; the own-healthy delta gives 5 / 8 vs 25 / 
   (D1) does not carry over to an honest specimen-level claim. The scArches own-reference 0.95 is an
   upper bound, because the second specimen was partly in its reference.
 - **Negative: 10 textbook markers route as well as the data-derived gene sets** (30 vs 29 / 35).
+
+## 2026-12-08 — Held-out cohort test on NEWCo (third Vanderbilt cohort)
+
+Week 2026-12-11 (2026-12-04 18:00 to 2026-12-11 18:00, Asia/Dubai). Tests and pass criteria were
+written in `12_11_record.md` before any NEWCo result was seen. Nothing fitted on DIS/VAL was refitted.
+
+**Data.** `VUMC_HTAN_NEWCo_EPI_V2.h5ad` (Synapse syn51069188): 70,296 epithelial cells in normal /
+conventional / serrated specimens, 44 people, none in DIS or VAL. Paired people: 7 conventional (all
+TA) and 7 serrated (4 HP, 3 SSL, 1 TS); 2 people are in both. Cells are shallower: median 2.5–3.6k
+UMI and 1.1–1.5k genes per cell, against 5.3–9.6k UMI in DIS/VAL. Gene names are an older
+annotation: 21,327 / 35,465 map to DIS/VAL ids, and 309 / 358, 180 / 211 and 143 / 155 of the frozen
+set genes are present. Source: `derived/newco/newco_qc.tsv`, `newco_genes.tsv`; job 465741.
+
+**Verdict, 3 of 7 pre-registered tests pass** (T1, T2a, T3; T2b, T4a, T4b, T4c fail; T4d has no
+criterion). Earlier text said 4 of 7, a miscount; see the correction in `12_11_record.md`.
+Source: `derived/newco/validate/verdict.tsv` (analysis run; jobs 465742 DE, 465745 cells, 465744 matching).
+Figure: `figures/fig45_newco_validation.png` (`scripts/make_newco_figure.py D figures`).
+Slide version `figures/fig45_talk.png` (final-talk slide `newpeople`, deck AvpT9jKMz8eTbYskeg3oqu).
+In fig45 C each row is coloured by its own pass mark: ASC 0.75 and conventional-vs-own-healthy 0.85 clear
+their marks, but their tests (T4a, T4b) fail on the paired row (SSC not above ASC; serrated 0.748 < 0.75).
+
+| Test | DIS/VAL | NEWCo | Passed |
+|---|---|---|---|
+| T1 gene map: frozen-set genes changing in the same direction (shared conv / serr; conv-only; serr-only) | — | 95 % / 98 %; 100 %; 98 % (chance 69–71 %) | yes |
+| T1 route-only genes: conv − serr difference keeps its sign | — | 99 % conv-only, 96 % serr-only | yes |
+| T2a biopsy call, frozen DIS/VAL healthy reference (PCA-kNN) | 0.88 | AUROC 0.83 [0.70, 0.93]; polyps 39 / 57; healthy kept 18 / 21 | yes |
+| T2b biopsy call, recipe re-run inside NEWCo | 0.88 | AUROC 0.79 [0.64, 0.91]; polyps 18 / 57; healthy kept 19 / 21 | no |
+| T3 route of a biopsy, frozen gene sets | 31 / 35 | 48 / 57 (84 %), AUROC 0.90; ≥ 5 % new cells 41 / 42 | yes |
+| T4a new cells vs other polyp cells (PCA-kNN) | ASC 0.75, SSC 0.84 | ASC 0.75, SSC 0.72 | no (SSC not above ASC) |
+| T4b polyp vs own healthy cells (`pca_own_healthy`) | 0.85 / 0.84 | 0.85 / 0.748; two-healthy-specimen control 0.60 | no (serrated 0.002 short) |
+| T4c same-person matching, top healthy target | ASC → STM 11 / 14; SSC → ABS 9 / 10 | ASC → STM 0 / 6 (ABS 4, GOB 1, ASC 1); SSC → ABS 5 / 5 | no (ASC part) |
+| T4d DIS/VAL-trained classifier on NEWCo cells (no criterion) | 0.94 / 0.92 lopo | 0.91 / 0.86 | — |
+
+**T1 gene map** (`t1_gene_map.tsv`, `t1_textbook.tsv`, `route_compare_NEWCo_all.tsv`).
+- NEWCo alone (7 + 7 people) gives 691 conventional and 329 serrated hits.
+- Correlation of log2 fold change with the pooled fit over set genes is r = 0.89–0.94 (all genes
+  0.66–0.77).
+- Textbook genes hold:
+  - AXIN2 stays conventional-only.
+  - TFF1, CTSE, ANXA10, TFF2 and MUC17 stay serrated-only.
+  - REG4 stays shared.
+  - LGR5 (+2.34), ASCL2 (+2.60) and OLFM4 (+2.86) rise in conventional polyps; with 7 people, LGR5's
+    route difference is not significant.
+  - MUC5AC moves from shared to serrated-only.
+
+**T2 biopsy call** (`t2_specimen_eval.tsv`, `t2_units.tsv`). There are 57 polyp specimens (43
+people, paired or not) and 21 healthy specimens with ≥ 50 cells.
+- Frozen DIS/VAL reference:
+  - The two fold models give 0.86 and 0.80 on NEWCo.
+  - On the held-out DIS/VAL fold they give 0.90 and 0.88, which agrees with H1.
+  - Called with ≥ 5 % new cells: 81 %; with < 5 %: 33 % (15 polyps).
+- The frozen classifier trained on DIS/VAL labels reaches AUROC 0.88.
+- The same PCA-kNN recipe re-fitted inside NEWCo (leave one person out) ranks slightly worse (0.79).
+  Its threshold, set on only 21 healthy specimens, calls 18 / 57 polyps.
+
+**T3 route** (`t3_route_accuracy.tsv`, `t3_route_specimens.tsv`).
+- Conventional 31 / 34 correct, serrated 17 / 23.
+- Polyps with < 5 % new cells are routed at chance (7 / 15).
+- The same accuracy (48 / 57) holds with DIS/VAL healthy specimens as the z reference, and 46 / 55
+  without the one TS.
+- Marker baseline: 46 / 57.
+
+**T4 cell level** (`t4_cell_level.tsv`, `specimen_control.tsv`, `t4c_top_targets.tsv`, `cm_*.tsv`).
+- Matching, other results:
+  - New-cell states are less matched than the person's other polyp states: 10 / 11 donor-routes.
+  - The own normal is the cheapest match in 4 / 14.
+- Among the 6 conventional people, 3 have ≤ 16 healthy STM cells (1, 2 and 16), so a stem-cell target
+  is barely available there.
+
+## 2026-12-08 — G1a: driver genotypes from the exome VCFs
+
+Data: 208 of the 209 downloadable HTA11 exome VCFs (Synapse Level 3; owner's decision, see
+`12_11_record.md`; one file, `WD33469_3`, failed on a DNS error and belongs to a person with no route).
+124 people. Annotation on the cluster (`scripts/vcf_drivers.py`, job 466410): MAP / SG / WD batches are
+hg19 and were lifted to hg38 (UCSC chain); MPP / S batches are already hg38. Plan written before the
+results: `12_11_record.md`, "G1a". Outputs: `derived/extra_g1a/` (`g1a_calls.tsv`, `g1a_sanity.tsv`,
+`g1a_specimens.tsv`, `g1a_histology.tsv`, `g1a_route.tsv`, `g1a_genemap.tsv`, `g1a_tests.tsv`,
+`analyse_stdout.txt`). Figure: `figures/fig46_vcf_drivers.png` (`scripts/make_g1a_figure.py D/extra_g1a figures`);
+slide version `fig46_talk.png` (final-talk slide `mutations`).
+
+**Sanity** (`g1a_sanity.tsv`): REF allele of 34,698 / 34,699 checked variants matches GRCh38 after
+liftover (all driver-gene variants plus a 5 % sample); 99.99 % lifted. Hotspots at the expected codons:
+BRAF V600E 27 calls; KRAS G12D 11, G13D 7, A146T 8, G12V 6, G12S 4, G12A 3, G12C 1; CTNNB1 T41A 6, S45F 3,
+S45P 1, T41I 1. A first run without per-file build detection matched only 22 % of REF alleles in the
+hg38 batches; it was discarded and is not reported.
+
+**1. Histology** (one row per VCF; `g1a_histology.tsv`, `g1a_tests.tsv`)
+
+| Histology | VCFs | Wnt break (APC trunc. or CTNNB1 hotspot) | BRAF V600E | RNF43 trunc. | KRAS hotspot |
+|---|---|---|---|---|---|
+| Tubular adenoma | 55 | 47 (APC 40, CTNNB1 10) | 0 | 1 | 6 |
+| Tubulovillous adenoma | 7 | 6 | 0 | 0 | 5 |
+| Serrated lesion (8213) | 22 | 2 | 17 | 1 | 2 |
+
+Conventional histology vs serrated: Wnt break 53 / 62 vs 2 / 22 (one-sided Fisher p = 1.6e-10);
+BRAF V600E 17 / 22 vs 0 / 62 (p = 1.0e-13). Both pre-set expectations met (≥ 60 %, ≥ 50 %). The two
+serrated lesions with APC + BRAF V600E: HTA11_12542, HTA11_13678.
+
+**2. Single-cell route, per person** (`g1a_route.tsv`): conventional 21 / 21 Wnt break (APC 18, CTNNB1 5),
+0 / 21 BRAF V600E or RNF43; serrated 8 / 13 BRAF V600E, 0 / 13 Wnt break (p = 1.1e-9 and 7.1e-5). Replicated
+as pre-set. The 5 serrated people with neither: HTA11_5216, 6134, 6310, 7663, 8920 (KRAS hotspot in none).
+
+**3. Genotype on the gene map** (`g1a_genemap.tsv`; H1 route score `R_whole_lopo`, 28 same-specimen links
++ 1 same-person link): Wnt-break conventional polyps R > 0 in 13 / 15; the two below zero (HTA11_5212,
+−0.87; HTA11_7469, −0.003) have 0.9 % and 0.07 % new cells. BRAF V600E serrated polyps R < 0 in 8 / 8.
+Serrated polyps with neither mutation: R < 0 in 3 / 5; the two above zero (HTA11_5216, 7663) have
+0 % and 0.2 % new cells. One conventional scRNA specimen (HTA11_6801_2000001021) is linked to a BRAF V600E
+VCF from another polyp of the same person; its R is −0.67.
+
+## 2026-12-08 — Predict on NEWCo: the own-offset guess in new people (negative)
+
+Script `scripts/newco_predict.py D D/newco/predict` (login node, 1 s). Output
+`/nfs-stor/yuqi.lei/HTA11/derived/newco/predict/newco_predict_{ladder,summary}.tsv`.
+Frozen from DIS + VAL: genes (2,000 per route, symbols shared by all three cohorts, 19,965 shared)
+and the offset weight lambda (conventional 0.588, serrated 0.391). NEWCo units: 7 conventional,
+7 serrated (13 people with ≥ 100 healthy cells). Distances are Euclidean over the 2,000 genes.
+
+| design | route | n | own guess beats plain average | swapped lining beats average (median) | own beats swapped |
+|---|---|---|---|---|---|
+| primary (average = other NEWCo polyps) | conventional | 7 | 1 | 0 | 5 |
+| primary | serrated | 7 | 4 | 0 | 6 |
+| primary | all | 14 | **5 / 14** | 0 / 14 | 11 / 14 |
+| frozen (average = DIS + VAL polyps) | all | 14 | 10 / 14 | 13 / 14 | 9 / 14 |
+
+Median log2(own / average): primary +0.061 (worse than the average), frozen −0.197.
+DIS + VAL reference (fig27c, `predict/direct_ladder.tsv`): own beats average in 24 / 33, swapped in 5 / 33.
+
+Reading: the main claim (own lining beats the plain average) does **not** hold in new people: 5 / 14.
+Own still beats another person's lining in 11 / 14. The frozen design is not evidence for the own
+offset: any person's lining moves the DIS + VAL average toward NEWCo (13 / 14 for swaps), i.e. it
+corrects the cohort batch, not the person. Caveat: the NEWCo average comes from only 6 other people
+per route (DIS/VAL used 8–17).

@@ -80,8 +80,10 @@ Remaining before the final deliverable (owner decisions):
 
 Done: regulators (G3), polyp-to-carcinoma axis (G2), driver genotype beyond MSI (G1 fallback).
 Pending owner decisions:
-- Log in to Synapse for the 253 exome VCFs? Would raise the driver-by-route test from 6 to 35
-  people with a single-cell route. No credential exists on this host; none was created.
+- Synapse (2026-12-08): logged in. The exome VCFs are under an HTAN governance hold; owner decided
+  to download the 209 allowed ones (208 fetched) and G1a is done (report 12_11). Owner still to write
+  to the HTAN Help Desk for the paper's data statement. The three scRNA objects are downloaded; the new
+  third cohort (NEWCo, +7 / +7 paired people) awaits a decision: held-out test first, then pool.
 - Run on 2026-12-04 evening as H1–H3 (specimen-level call, histology dose-response, immune
   follow-up); results in `report/12_11_report.md`.
 - Final report: first draft and supplement in `presentation/final_paper/`; owner rewrites and

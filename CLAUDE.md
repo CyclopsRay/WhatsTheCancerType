@@ -53,6 +53,9 @@ manually written submission. Assignment writing constraints are recorded in
   figures `scripts/make_extra_g{1,2,3}_figure.py` → `D/extra_g{1,2,3}/`.
   Second follow-up (fig42–44; `report/12_11_report.md`): `sbatch scripts/extra_specimen_call.sh [--test]` (H1), `sbatch scripts/extra_histology.sh {portal | deseq [--test]}` (H2),
   `sbatch scripts/extra_immune.sh [--test]` (H3); figures `scripts/make_extra_h{1,2,3}_figure.py` → `D/extra_h{1,2,3}/`.
+  Held-out cohort (NEWCo, Synapse syn51069188; data in `/nfs-stor/$USER/HTA11/data/synapse/`, fetched with `scripts/synapse_get.py OUT synID...`,
+  token in `~/.synapseConfig`): `sbatch scripts/newco_prep.sh`, then `sbatch scripts/newco_validate.sh {de | cells [--test] | match}`, then
+  `scripts/newco_validate.py analyse D D/newco/validate` (login node) → `verdict.tsv`. Exome VCFs: HTAN governance hold; owner decided to download the 209 allowed ones (KNOWLEDGE.md), run from the owner's shell. Validation figure: `scripts/make_newco_figure.py D figures` → fig45. Exome drivers (G1a): `sbatch scripts/vcf_drivers.sh`, then `scripts/vcf_drivers.py analyse D/extra_g1a D` (login node), figure `scripts/make_g1a_figure.py D/extra_g1a figures` → fig46; Predict on NEWCo: `scripts/newco_predict.py D D/newco/predict` (login node, seconds); VCFs in `/nfs-stor/$USER/HTA11/data/synapse/exome_vcf/` (never in git).
   Final report draft: `scripts/report_to_pdf.py presentation/final_paper/draft_v1.md presentation/final_paper/final_report_draft_v1.pdf` (8 pages) and the same for `supplement_v1.md`.
   `ST_master` now also holds carcinoma captures: see KNOWLEDGE.md before rerunning the older Visium scripts.
   Final report page: `presentation/final_report/index.html` (+ figure copies) → https://claude.ai/artifact/CqBeLodsiLGc3CZYRr7Q7f (publish from files; republish after edits).
@@ -62,6 +65,8 @@ manually written submission. Assignment writing constraints are recorded in
 - Arms console artifact: `console/index.html` → https://claude.ai/artifact/EAd4sS1nSVmPepYoRBhZpF.
   Update the data arrays at the top and republish after every project change.
   Midterm deck: https://claude.ai/artifact/VVPjMSC6a5dnFAbnEYHG7G (sources in `presentation/`).
+  Final talk deck (7 min): https://claude.ai/artifact/AvpT9jKMz8eTbYskeg3oqu (sources in `presentation/final_talk/`).
+  Talk figures with plain labels: `scripts/make_talk_figures.py /nfs-stor/$USER/HTA11/derived figures` → `figures/talk_{predict,biopsy,cancer,recap,detect}.png` (seconds); `talk_detect` needs `sbatch scripts/talk_detect_umap.sh [OBJ DONOR]` first (→ `derived/talk/`).
 - `/nfs-stor/$USER/venvs/hta11-doc/bin/python scripts/md_to_pdf.py FILE.md`: render a
   planning document to PDF. Handles headings, paragraphs and lists only, not
   tables. The venv holds `fpdf2` and `pypdf`; the analysis env is `/nfs-stor/$USER/venvs/hta11`.

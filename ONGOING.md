@@ -112,10 +112,24 @@ Results in `report/12_11_report.md`, decisions in `report/12_11_record.md`; figu
   (6 / 6, not significant after correction); candidate pair NECTIN2/PVR → CD226.
 - **Final report draft:** `presentation/final_paper/` (8-page draft + 8-page supplement).
 
+## Just finished, still being analysed (2026-12-08): held-out cohort NEWCo
+
+Synapse login works. Exome VCFs (HTAN governance hold): owner decided to download; 208 / 209 fetched from the
+owner's shell (`WD33469_3` failed on DNS, no route, not needed; rerun the same command to fetch it). G1a driver
+genotypes (job 466410, fig46): conventional people 21 / 21 Wnt break, serrated 8 / 13 BRAF V600E, no crossover;
+deck slide `mutations` added.
+The three scRNA objects were downloaded. NEWCo (44 new people; +7 / +7 paired) was tested with
+frozen DIS/VAL fits (jobs 465741–465745): 3 / 7 pre-registered tests pass (fig45). Gene map, biopsy route
+call and frozen-reference biopsy call pass; the cell-level ASC/SSC claims fail.
+Results: [12_11_report.md](report/12_11_report.md); reading: [12_11_record.md](report/12_11_record.md).
+Final talk deck cut to 11 slides for 7 min (2026-12-08; record entry "Final talk cut to 7 minutes").
+Predict on NEWCo done 2026-12-08: negative (own guess beats the plain average in 5 / 14; own beats a swapped lining 11 / 14); deck left unchanged by owner rule. See report/12_11_report.md.
+Open (owner): pool NEWCo into a three-cohort fit? Revise the paper's Detect section? Write to the HTAN Help Desk about the VCF hold (needed for the data statement)?
+
 ## Blocked / parked
 
 - Synapse Level-4 objects (governance issue; no credentials on host).
-- Genotype extension (needs the Synapse VCFs).
+- Genotype extension: Synapse VCFs under an HTAN governance hold (checked 2026-12-08).
 
 ## Current reporting interval
 

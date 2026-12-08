@@ -40,6 +40,47 @@
   carcinoma (corrects the "all `MAP.*_polyp`" note in record 005). The 209 newer files are
   tumour-only, germline-filtered re-uploads (2026-11-20), so restrict to hotspot / truncating
   drivers if they are ever used. Inventory: `derived/extra_g1/g1_synapse_vcf_inventory.tsv`.
+  The 209 registered-user files cover 35 people with a single-cell route (21 conventional, 13
+  serrated, 1 both); 0.19 GB in total. All are under a governance hold (next entry).
+- **Checked 2026-12-08 (logged in): all 253 exome VCFs are under an HTAN governance hold.** Each
+  file's wiki carries `htan-governance-hold` ("temporarily unavailable to download due to a data
+  governance review", added 2026-06-13). The API still returns a download URL for the 209 with
+  registered-user DOWNLOAD. This is the owner's "governance issue" of 2026-09-18. Probe table:
+  `derived/extra_g1/g1_synapse_auth_probe_2026-12-08.tsv`. **Owner decision 2026-12-08: download the
+  209 anyway** (record 12_11, with the obligations: /nfs-stor only, never in git or a shared page,
+  delete if HTAN asks, still write to the HTAN Help Desk). The other 44 answer 403: do not try.
+- **The exome VCF batches mix genome builds**: MAP / SG / WD files are hg19 (contigs `1`, chr1
+  249,250,621), MPP / S files are hg38 (`chr1`, 248,956,422). All are Mutect2 tumour vs matched blood,
+  FilterMutectCalls, PASS only, normal column removed, no annotation. Read the build from each file;
+  `scripts/vcf_drivers.py` does, and checks every REF allele against GRCh38.
+- **G1a (2026-12-08, 208 VCFs, 124 people):** conventional single-cell people 21 / 21 carry a Wnt break
+  (APC truncating or CTNNB1 exon-3), serrated 8 / 13 BRAF V600E, nobody crosses over; histology agrees
+  (Wnt break 53 / 62 adenomas, BRAF V600E 17 / 22 serrated lesions). Route score disagrees with genotype
+  only in polyps with < 1 % new cells. Details: report/12_11_report.md.
+- Synapse file bytes are served from `s3.amazonaws.com`; the Claude Code sandbox on this host cannot
+  reach it (TLS reset), and running outside the sandbox was refused, so Synapse downloads have to be
+  run from the owner's own shell. The API itself (`repo-prod.prod.sagebase.org`) is reachable.
+- **The three Synapse-only Level-4 scRNA objects carry no hold and were downloaded 2026-12-08**
+  (md5 checked) to `/nfs-stor/$USER/HTA11/data/synapse/` with `scripts/synapse_get.py` (token read
+  from `~/.synapseConfig`, mode 600; never on argv). Account is not Certified; not needed.
+  - `VUMC_HTAN_NEWCo_EPI_V2.h5ad` (syn51069188 v2, 271 MB): **a third cohort**, 71,612 epithelial
+    cells, 44 donors, 79 specimens, **no donor or specimen overlap with DIS/VAL**. Old anndata
+    layout (`obs/__categories`; columns `STUDYID.htan` = donor, `SPECID.htan`, `Sample_Classification`,
+    `Tumor_Type`, `Cell Type`, `Cells`); `X` is a **dense float32 matrix of integer counts**
+    (71,612 × 35,465, ~10 GB in memory: read in row blocks, Slurm only); no `raw`. Same nine cell-state
+    labels plus a numeric cluster "20" (561 cells). New paired donors: **7 NL+AD (all TA), 7 NL+SER
+    (4 HP, 3 SSL, 1 TS), 2 of them both**; plus 17 AD-only and 14 SER-only donors (unpaired).
+  - NEWCo cells are shallow (median 2.5–3.6k UMI, 1.1–1.5k genes; DIS/VAL 5.3–9.6k UMI) and use an
+    older gene annotation (RP11-…, TCEB1): 21,327 / 35,465 names map to DIS/VAL ids; 632 / 724 frozen
+    set genes present. Prepared files: `derived/newco/` (`scripts/newco_prep.sh`).
+  - **Held-out test 2026-12-08 (`scripts/newco_validate.*`, `derived/newco/validate/verdict.tsv`):**
+    gene map, biopsy route call and frozen-reference biopsy call replicate; cell-level claims
+    (SSC further than ASC from healthy; ASC → own STM) do not. Several NEWCo healthy specimens
+    hold almost no STM cells.
+  - `VUMC_HTAN_All_NonEPI_V2.h5ad` (syn51069186, 93 MB): 15,892 immune/stromal cells; `batch`
+    `dis_val` 10,700 (≈ our existing non-epithelial object) + `cohort3` 5,192 new.
+  - `VUMC_ABNORMALS_EPI_V2.h5ad` (syn27056096, 133 MB): 23,635 cells, integer counts; its 48 polyp
+    specimens are all DIS/VAL specimens (never pool), plus 5 MSS and 2 MSI-H carcinomas.
 - **The OSF abnormal-epithelium object's polyp cells are the same barcodes as DIS/VAL** (counts
   within 2 UMI). Never pool it with DIS/VAL. Its gene list drops mito, ribosomal and most lncRNA
   genes (about 44 % of UMIs); its typed carcinoma cells are mostly labelled CSC; typed

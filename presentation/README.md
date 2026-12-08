@@ -1,5 +1,6 @@
 # Presentation sources
 
+- Final talk (7 min, 11 slides): https://claude.ai/artifact/AvpT9jKMz8eTbYskeg3oqu — sources and cropped figure panels in `final_talk/`.
 - Midterm deck (Thu 2026-10-22, 3–5 min, 13 slides): https://claude.ai/artifact/VVPjMSC6a5dnFAbnEYHG7G
   — slide sources mirrored in `midterm_deck/project/`; figures are `figures/fig*.png`
   (fig8 and fig11–14 are plain-language talk figures from `scripts/make_story_figures.py`; fig9 are the slide-2 H&E panels; fig16 the same slices coloured by route genes, from `make_he_panels.py` with a third argument).
