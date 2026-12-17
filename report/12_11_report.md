@@ -761,7 +761,7 @@ serrated lesions with APC + BRAF V600E: HTA11_12542, HTA11_13678.
 as pre-set. The 5 serrated people with neither: HTA11_5216, 6134, 6310, 7663, 8920 (KRAS hotspot in none).
 
 **3. Genotype on the gene map** (`g1a_genemap.tsv`; H1 route score `R_whole_lopo`, 28 same-specimen links
-+ 1 same-person link): Wnt-break conventional polyps R > 0 in 13 / 15; the two below zero (HTA11_5212,
++ 1 same-person link): Wnt-break conventional polyps R > 0 in 13 / 15 (**12 / 14 per specimen**: HTA11_7696 has two VCFs of one specimen; correction 2026-12-10 in `12_11_record.md`); the two below zero (HTA11_5212,
 −0.87; HTA11_7469, −0.003) have 0.9 % and 0.07 % new cells. BRAF V600E serrated polyps R < 0 in 8 / 8.
 Serrated polyps with neither mutation: R < 0 in 3 / 5; the two above zero (HTA11_5216, 7663) have
 0 % and 0.2 % new cells. One conventional scRNA specimen (HTA11_6801_2000001021) is linked to a BRAF V600E
@@ -790,3 +790,143 @@ Own still beats another person's lining in 11 / 14. The frozen design is not evi
 offset: any person's lining moves the DIS + VAL average toward NEWCo (13 / 14 for swaps), i.e. it
 corrects the cohort batch, not the person. Caveat: the NEWCo average comes from only 6 other people
 per route (DIS/VAL used 8–17).
+
+## 2026-12-10 — Direction field: which way does a healthy cell move? (job 472650, fig47)
+
+`sbatch scripts/cell_direction.sh [--test]` → `/nfs-stor/yuqi.lei/HTA11/derived/direction/`
+(`direction_pairs.tsv`, `direction_by_state.tsv`, `direction_summary.tsv`, `direction_arrows.npz`);
+figure `scripts/make_direction_figure.py D/direction figures` → `figures/fig47_direction.png`.
+Design in `12_11_record.md` (2026-12-10). Space: 50 PCs, DIS + VAL pooled on 30,029 shared genes, one
+PCA for all 117,297 cells. Actual direction of a healthy cell: same-person entropic OT (healthy → own
+polyp, every polyp cell reached), target = weighted mean of its matched polyp cells, direction =
+target − cell as a unit vector. Field: MLP v(x) trained on 1 − cosine, leave one person out.
+35 person × polyp tests (TA 17, TVA 3, HP 9, SSL 6; 32 people; ≤ 1,500 cells per side).
+
+**1. Cosine between predicted and actual direction** (mean over a held-out person's healthy cells; median over 35):
+
+| direction used | cosine | field (route) is higher in |
+|---|---|---|
+| same arrow for every cell (training mean displacement, by route) | 0.40 | 35 / 35 |
+| mean direction of the 50 nearest training healthy cells (by route) | 0.60 | 28 / 35 |
+| point at the centre of other people's polyps of that route | **0.68** | 23 / 35 |
+| learned field, no polyp information | 0.64 | 25 / 35 |
+| **learned field, route given** | **0.67** | – |
+| learned field, wrong route given | 0.54 | 30 / 35 |
+| learned field, 4 polyp types given | 0.63 | – |
+| ceiling: the person's polyp cells split in two, matched separately | 0.95 | – |
+
+- The field predicts a new person's directions well above the constant arrow and the right route's
+  field beats the wrong route's (0.67 vs 0.54, 30 / 35).
+- **It does not beat "point at the average polyp of that route"** (0.68 vs 0.67; mean difference
+  +0.013, sd 0.07). What the network learned is close to that rule. By healthy cell state the field is
+  higher for GOB (0.66 vs 0.58), TAC (0.68 vs 0.57), STM (0.68 vs 0.64); lower for ABS (0.66 vs 0.71),
+  which is most cells.
+- Gap to the ceiling (0.67 → 0.95) is the part that is specific to the person's own polyp.
+- The 4-type field is worse than the 2-route field: 3 TVA and 6 SSL people are too few.
+
+**2. Naming the polyp from its direction** (actual directions compared with each route's / type's field):
+
+| rule | route right (of 35) | 4-type right (of 35) |
+|---|---|---|
+| learned field | **30** | 17 |
+| point-at-centre directions | 29 | 19 |
+| mean displacement per route / type | 29 | 23 |
+| polyp cells alone, nearest training centre (no healthy cells) | 27 | 19 |
+| always the most common type (TA) | – | 17 |
+
+- Route: 30 / 35, level with the simpler rules. Misses: HTA11_5212 (TA), 78 (TA), 6801 (TA; the person
+  with a BRAF V600E polyp), 5216 (HP), 83 (HP). 5212, 5216 and 83 are polyps with almost no new cells.
+- Four types: 17 / 35, no better than always saying TA. TA vs TVA and HP vs SSL are not separated
+  (HP 4 / 9, SSL 2 / 6, TVA 1 / 3).
+
+**3. Forecast from healthy cells alone** (route-blind field compared with the two route fields): 15 / 35,
+chance. Same answer as E1: the healthy lining does not say which route.
+
+Caveats: the "actual direction" is the direction of a matching between two snapshots, not a watched
+cell. The PCA was fitted once on all cells (unsupervised), not refitted per fold.
+
+## 2026-12-10 — Direction field, round 2: better methods, an information ladder, new people (job 472687, fig48)
+
+`sbatch scripts/cell_direction2.sh [--test]` → `/nfs-stor/yuqi.lei/HTA11/derived/direction/dir2_{pairs,by_state,summary}.tsv`;
+figure `scripts/make_direction2_figure.py D/direction figures` → `figures/fig48_direction_ladder.png`.
+Same actual directions as round 1. Genes shared by DIS, VAL and NEWCo; HVGs and PCA from DIS + VAL
+only, NEWCo projected. 35 leave-one-person-out tests (DIS + VAL) and 13 NEWCo tests (12 new people;
+fields trained on all DIS + VAL people and frozen). Numbers differ slightly from round 1 because the
+gene set changed (centre rule 0.66 here, 0.68 there).
+
+**1. Method changes: none raises the cosine** (median over polyps)
+
+| direction used | DIS + VAL, raw | DIS + VAL, centred | NEWCo, raw | NEWCo, centred |
+|---|---|---|---|---|
+| point at the average polyp of the route | 0.66 | 0.63 | **0.69** | 0.59 |
+| learned field (round 1 design, early stop) | 0.66 | 0.69 | 0.68 | 0.68 |
+| residual field (centre rule + learned correction) | 0.66 | 0.68 | 0.69 | 0.66 |
+| residual field + polyp size as input | 0.68 | 0.65 | – | – |
+
+- "Centred" = each person's cells minus the mean of their own healthy cells. Inside that space the
+  field beats the centre rule (26 / 35, Wilcoxon p 0.0004; NEWCo 11 / 13, p 0.006), but only because
+  centring makes the centre rule worse. Against the raw centre rule the centred field wins 18 / 35
+  and 7 / 13: no net gain.
+- In the raw space the correction is not learnable: residual vs centre rule 9 / 35 (p 0.21); on
+  NEWCo early stopping kept the uncorrected centre rule (0 / 13 differ).
+- Polyp size as an input does not help (better than without it in 16 / 35 raw, 12 / 35 centred).
+- All versions sit at 0.66–0.69. This looks like the limit of what other people's data can say.
+
+**2. Replication in new people (positive).** Frozen on NEWCo the directions are predicted as well as
+in the training cohorts: 0.69 (ceiling 0.95), right route above wrong route (0.69 vs 0.59), route
+named from directions **11 / 13**. Misses: HTA11_10466 HP, HTA11_3997 TA.
+
+**3. Information ladder: what would have to be known to point better?** (raw space; fig48)
+
+| known about the person's polyp | DIS + VAL | NEWCo |
+|---|---|---|
+| its route only (average polyp of that route) | 0.66 | 0.69 |
+| + its real cell-state mix (training state centres, weighted) | 0.68 (higher in 30 / 35) | 0.73 (10 / 13) |
+| + its real centre | **0.85** (35 / 35) | **0.81** (13 / 13) |
+| ceiling (split-half matching) | 0.95 | 0.95 |
+
+- Most of the gap is **where this person's polyp sits**, not its mix of cell states: the mix adds
+  0.03, the polyp's own centre adds 0.14–0.18. The last 0.10 is which healthy cell goes to which
+  part of the polyp.
+- So the missing information is person-specific polyp identity, which the healthy lining does not
+  carry (Predict, E1). Once a polyp biopsy is in hand, one arrow target per person already gives 0.85.
+
+**4. Where prediction works.** Cosine rises with the polyp's share of new cells (Spearman ρ 0.67
+DIS + VAL, 0.36 NEWCo), and so does the right-minus-wrong route margin (ρ 0.59, 0.66). Route misses
+are mostly polyps with few new cells (5212 1 %, 7469 0.1 %, 83 4 %, 5216 5 %; exception 4255, 43 %).
+Cells that move far and cells that move little are predicted equally (0.67 vs 0.68). By healthy cell
+state, the centred field gains most on GOB (0.51 → 0.66), TAC (0.56 → 0.68) and STM (0.61 → 0.71).
+
+Caveats: one seed; early stopping uses every 5th training person; the centre and mix rungs use the
+person's real polyp (oracle, not a prediction).
+
+## 2026-12-10 — Direction field on tissue: can it say which spots will become polyp? (job 473936, fig49; negative)
+
+`sbatch scripts/direction_spatial.sh [--test]` → `/nfs-stor/yuqi.lei/HTA11/derived/direction_spatial/dirsp_{spots.tsv.gz,metrics.tsv}`;
+figure `scripts/make_direction_spatial_figure.py D/direction_spatial figures` → `figures/fig49_direction_spatial.png`.
+Design in `12_11_record.md`. Field trained on the 30 person × polyp pairs of people without a Visium
+section (18 conventional, 12 serrated). Four sections with pathologist-marked normal mucosa. Score per
+spot: displacement from its matched healthy baseline (mean of its 15 nearest normal spots of the
+section) projected on the field's predicted direction at that baseline, hex-smoothed.
+
+| section (route) | finds the existing polyp, AUROC adenoma vs normal | wrong-route field | any-direction distance | normal spots: Spearman with distance to polyp (right / wrong route) |
+|---|---|---|---|---|
+| 8270_1 (conventional) | 0.69 | 0.57 | 0.43 | −0.01 / −0.07 (separate tissue pieces) |
+| 8270_2 (conventional) | 0.57 | 0.53 | 0.59 | −0.25 (p 0.005) / −0.09 |
+| 8270_3 (serrated) | 0.37 | 0.35 | 0.47 | −0.02 / −0.11 (separate tissue pieces) |
+| 8270_5 (serrated) | 0.93 | 0.23 | 0.98 | −0.22 (p 0.009) / +0.11 |
+
+- **The score does not reliably find even the polyp that is already there** (0.37–0.93; the Map signals
+  gave 0.67–0.95 on the same sections). A score that cannot find today's polyp cannot be trusted to
+  name tomorrow's.
+- **No convincing sign that lining next to a polyp is already moving.** The two sections where
+  lining touches the polyp both give a weak negative rank correlation with distance (−0.25, −0.22;
+  wrong route ≈ 0; unchanged when spots within 2–3 spacings are dropped). But the distance profiles
+  (fig49, right) are not gradients: 8270_2 is U-shaped and the wrong-route field follows the same
+  curve; 8270_5 is flat, with normal spots at −0.02 to −0.07 against a polyp median of +0.14. In
+  8270_5 no normal spot scores above the median polyp spot. Spots are spatially autocorrelated, so
+  the p-values are too small. Same answer as M2 and E2 (no field effect).
+- "Will become a polyp" cannot be tested at all: no tissue is followed in time. Distance to the
+  existing polyp is only a stand-in.
+- Depth: the direction score is weakly depth-related (|ρ| ≤ 0.36); the any-direction distance is
+  depth-driven in two sections (ρ 0.72–0.78).

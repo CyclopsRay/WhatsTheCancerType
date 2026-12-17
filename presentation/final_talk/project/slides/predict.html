@@ -1,17 +1,17 @@
 <section id="predict" data-transition="fade">
 <img class="logo" src="/_blob/af3d4ea16fc81b7a8d2e6d522b9e7173" alt="Team WhatsTheCancerType logo: a colon shaped as a question mark">
-<h2>2. Predict: the route sets the goal; the person, the start</h2>
+<h2>b) Predict: from normal cell to predict polyp evolution</h2>
 <div class="figs">
 <div class="fig">
-<img src="/_blob/f977e3ffa38914504a18cf1b0288f720" alt="Model schematic: other people's healthy linings in gray around their average; this person's lining sits off the average (dashed arrow, how this person differs). Other people's polyps of the same route in blue around their average; the average is shifted by about half of that difference (solid arrow) to give our guess, a star, next to the real polyp, the truth" style="width:700px; height:520px; object-fit:contain">
-<p class="say" style="width:700px"><b>Our model</b>: the average polyp of the same route, shifted by about half of how this person’s lining differs</p>
-<p class="cap" style="width:700px">The “half” is fitted on other people.</p>
+<img src="/_blob/1201ec0b9301b34147d73c73333d4e27" alt="Model schematic: one healthy cell among a person's healthy cells, with a gray arrow, the real direction, pointing toward the cells of the same person's polyp that it is matched to, and a blue arrow, our predicted direction from a network trained on other people. Below, a scale of agreement with the real direction from 0, unrelated, to 1, same direction: one arrow for all cells 0.40, our prediction 0.67, best possible 0.95" style="width:700px; height:520px; object-fit:contain">
+<p class="say" style="width:700px"><b>Our model</b>: a network gives every healthy cell a direction of change</p>
+<p class="cap" style="width:700px">Trained on other people’s cells, with the polyp’s route given. Real direction: each healthy cell matched to cells of the person’s own polyp.</p>
 </div>
 <div class="fig">
-<img src="/_blob/eab948de07767c56029f3bf1f4634a72" alt="One dot per person coloured by polyp route: error of the guess relative to the plain average of other people's polyps. With this person's own lining the guess beats the average in 24 of 33 people; with someone else's lining, in 5 of 33" style="width:680px; height:520px; object-fit:contain">
-<p class="say" style="width:720px">Closer to the real polyp than the plain average in <b>24 of 33</b> people; with someone else’s lining, <b>5 of 33</b></p>
-<p class="cap" style="width:720px">33 people with a polyp and their own healthy lining. Error: distance to the real polyp over 2,000 genes.</p>
+<img src="/_blob/8b44cae3d4ef4bb5fb4636f468c2a4c1" alt="One marker per polyp, coloured by the pathologist's route: how well its cells' real directions match the conventional directions we learned, against the serrated ones. Below the diagonal we call it conventional, above it serrated. Circles, polyps whose person was left out of training: 30 of 35 right. Triangles, polyps from a separate group of people: 11 of 13 right" style="width:680px; height:520px; object-fit:contain">
+<p class="say" style="width:720px">The directions name the route: <b>30 of 35</b> polyps right, and <b>11 of 13</b> in new people</p>
+<p class="cap" style="width:720px">Truth: the pathologist’s route. Our call: the route whose learned directions fit this polyp’s cells better.</p>
 </div>
 </div>
-<aside>Predict: can a person’s healthy lining tell us what their polyp looks like? Our model starts from the average polyp of the same route, taken from other people, and shifts it by about half of how this person’s lining differs from the average lining. The half is fitted on other people. The truth is the person’s real polyp. With their own lining the guess is closer than the plain average in 24 of 33 people; with someone else’s lining, only 5 of 33. So the route sets where a polyp goes, and the person sets where it starts.</aside>
+<aside>Predict: can we say which way a healthy cell will change when its tissue becomes a polyp? Think of every cell as a point placed by its genes. For each person we match their healthy cells to cells of their own polyp; the arrow from a healthy cell to the polyp cells it is matched to is its real direction. Then a network, trained only on other people, gives every healthy cell a predicted direction, with the polyp’s route given. We score how well the two arrows agree: 0 is unrelated, 1 is the same direction. One common arrow for all cells gets 0.40, our prediction 0.67, and repeating the matching itself gives 0.95, the best possible. On the right we turn it around: we take a polyp’s real directions and ask which route’s learned directions fit them better. That names the route in 30 of 35 polyps, and in 11 of 13 polyps from a separate group of new people. What the network learned is mostly “head for the average polyp of your route”: that simple rule scores the same. The rest, up to 0.95, belongs to each person’s own polyp, and healthy cells alone do not tell us the route.</aside>
 </section>

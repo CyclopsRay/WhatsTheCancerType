@@ -2,18 +2,26 @@
 <img class="logo" src="/_blob/af3d4ea16fc81b7a8d2e6d522b9e7173" alt="Team WhatsTheCancerType logo: a colon shaped as a question mark">
 <img src="/_blob/4ce70ffc97248978056f88107ef6cdab" alt="Vanderbilt University logo" style="position:absolute; top:112px; left:1190px; width:240px; height:61px; object-fit:contain">
 <img src="/_blob/658f7de7d655853bf73387e203d00a92" alt="HTAN, Human Tumor Atlas Network logo" style="position:absolute; top:105px; left:1446px; width:190px; height:74px; object-fit:contain">
-<h2 style="width:1040px">Data: polyps next to the same person’s healthy lining</h2>
-<div style="display:flex; flex-direction:column; gap:18px">
-<div class="stat"><p class="num" style="width:300px">33 people</p><p class="say" style="min-width:0;width:1418px;flex:0 0 auto;box-sizing:border-box">a polyp and their own healthy lining, read cell by cell (<span class="conv">19 conventional</span>, <span class="serr">15 serrated, one has both</span>)</p></div>
-<div class="stat"><p class="num" style="width:300px">44 new people</p><p class="say" style="flex:1">the same kind of data, new this month: used only as a test</p></div>
-<div class="stat"><p class="num" style="width:300px">208 polyps</p><p class="say" style="flex:1">DNA: which growth genes are broken (new this month)</p></div>
-<div class="stat"><p class="num" style="width:300px">27 slices</p><p class="say" style="flex:1">tissue slices: 7 polyps and 20 cancers</p></div>
+<h2 style="width:1040px">Data &amp; Pipeline</h2>
+<div style="position:absolute; left:128px; top:390px; width:420px; display:flex; flex-direction:column; gap:64px">
+<div style="display:flex; flex-direction:row; gap:14px; align-items:flex-start">
+<p style="width:48px; height:48px; flex:0 0 48px; border-radius:24px; background:#3b1a5a; color:#ffffff; font-size:28px; font-weight:700; line-height:48px; text-align:center">1</p>
+<p class="say" style="font-size:30px"><b>Single-cell RNA-seq</b><br>(33 + 44 new people)</p>
 </div>
-<p class="say" style="margin-top:24px">One person, two polyps in the same stretch of colon, two routes. Share of polyp-only cells:</p>
-<div style="display:flex; flex-direction:row; gap:120px">
-<p class="say"><b style="font-size:64px; color:#4f4a60">&lt;0.1%</b><br>healthy lining</p>
-<p class="say"><b style="font-size:64px; color:#205e9f">6%</b><br><span class="conv">conventional polyp</span></p>
-<p class="say"><b style="font-size:64px; color:#a8481d">27%</b><br><span class="serr">serrated polyp</span></p>
+<div style="display:flex; flex-direction:row; gap:14px; align-items:flex-start">
+<p style="width:48px; height:48px; flex:0 0 48px; border-radius:24px; background:#8e2447; color:#ffffff; font-size:28px; font-weight:700; line-height:48px; text-align:center">2</p>
+<p class="say" style="font-size:30px"><b>Spatial RNA-seq</b><br>(27 tissue slices)</p>
 </div>
-<aside>Our data come from the HTAN Vanderbilt colon atlas. 33 people gave a polyp and a piece of their own healthy lining, read cell by cell. New this month: 44 more people, which we only used as a test, and DNA for 208 polyps. Plus tissue slices of 7 polyps and 20 cancers. The surprise: one person grew both kinds of polyp in the same stretch of colon. Same genes, same diet, two routes. So we compare each polyp with that person’s own healthy lining.</aside>
+<div style="display:flex; flex-direction:row; gap:14px; align-items:flex-start">
+<p style="width:48px; height:48px; flex:0 0 48px; border-radius:24px; background:#6e6980; color:#ffffff; font-size:28px; font-weight:700; line-height:48px; text-align:center">3</p>
+<p class="say" style="font-size:30px"><b>Exome DNA-seq</b><br>(208 polyps)</p>
+</div>
+</div>
+<img src="/_blob/6bff50f245955001f9071814d46cd459" alt="Schematic of the four steps. a Detect: cells placed by their genes (PCA); a cell close to other people's healthy cells is not flagged, a cell far from every healthy cell is flagged. b Predict: one healthy cell with its real direction, toward the cells of the same person's polyp it is matched to, and our predicted direction. c Map: a tissue spot split into cell types with a single-cell reference. d Check with DNA: a polyp we call conventional from its genes should carry a broken Wnt gene (APC) in its DNA; one we call serrated, a BRAF switch stuck on" style="position:absolute; left:576px; top:300px; width:1216px; height:541px; object-fit:contain">
+<p style="position:absolute; left:686px; top:285px; width:48px; height:48px; border-radius:24px; background:#3b1a5a; color:#ffffff; font-size:28px; font-weight:700; line-height:48px; text-align:center">1</p>
+<p style="position:absolute; left:1323px; top:290px; width:48px; height:48px; border-radius:24px; background:#3b1a5a; color:#ffffff; font-size:28px; font-weight:700; line-height:48px; text-align:center">1</p>
+<p style="position:absolute; left:1063px; top:755px; width:48px; height:48px; border-radius:24px; background:#3b1a5a; color:#ffffff; font-size:28px; font-weight:700; line-height:48px; text-align:center">1</p>
+<p style="position:absolute; left:585px; top:586px; width:48px; height:48px; border-radius:24px; background:#8e2447; color:#ffffff; font-size:28px; font-weight:700; line-height:48px; text-align:center">2</p>
+<p style="position:absolute; left:1661px; top:538px; width:48px; height:48px; border-radius:24px; background:#6e6980; color:#ffffff; font-size:28px; font-weight:700; line-height:48px; text-align:center">3</p>
+<aside>Our data come from the HTAN Vanderbilt colon atlas, read three ways. One: single-cell RNA sequencing, which genes are on in each cell. 33 people gave a polyp and their own healthy lining; 44 new people are kept only as a test. Single cells feed Detect, Predict, and the reference that Map uses. Two: spatial RNA sequencing of 27 tissue slices, 7 polyps and 20 cancers, where Map finds the polyp in the tissue. Three: exome DNA of 208 polyps. That is our fourth step: if we call a polyp conventional from its genes, its DNA should carry a broken Wnt gene; if serrated, the BRAF switch. Every model reads a polyp against healthy lining: everyone’s for Detect, the person’s own for Predict and Map.</aside>
 </section>

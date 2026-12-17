@@ -110,7 +110,7 @@ Results in `report/12_11_report.md`, decisions in `report/12_11_record.md`; figu
 - **H3 immune (partly, narrower than F3):** the epithelial cytotoxic signal is T-cell RNA load;
   inside T/NK cells no cytotoxic shift is shown; serrated leans to more CD8 and exhaustion
   (6 / 6, not significant after correction); candidate pair NECTIN2/PVR → CD226.
-- **Final report draft:** `presentation/final_paper/` (8-page draft + 8-page supplement).
+- **Final report draft:** `presentation/final_paper/draft_v2.md` (2026-12-10, restructured to the talk's order: gene map, Detect, Predict as direction field, Map + tissue, DNA, new people; 8 pages + 12-page supplement). v1 kept. **v3 (2026-12-16):** `draft_v3.md` / `supplement_v3.md` → `final_report_draft_v3.pdf` (8 pages, 2,915 words abstract to discussion) and `final_report_supplement_v3.pdf` (10 pages); fixes from the 12-15 check, see [12_18_record](report/12_18_record.md). Open: owner's read-through; reference 19 (Cuturi, NeurIPS) not machine-checked.
 
 ## Just finished, still being analysed (2026-12-08): held-out cohort NEWCo
 
@@ -126,6 +126,18 @@ Final talk deck cut to 11 slides for 7 min (2026-12-08; record entry "Final talk
 Predict on NEWCo done 2026-12-08: negative (own guess beats the plain average in 5 / 14; own beats a swapped lining 11 / 14); deck left unchanged by owner rule. See report/12_11_report.md.
 Open (owner): pool NEWCo into a three-cohort fit? Revise the paper's Detect section? Write to the HTAN Help Desk about the VCF hold (needed for the data statement)?
 
+## Just finished, still being analysed (2026-12-10): direction field (job 472650, fig47)
+
+Owner's reframing of Predict: a network gives each 50-PC point a direction; score = cosine with the
+same-person OT direction. Cosine 0.67 (ceiling 0.95) but level with "point at the average polyp of
+the route" (0.68); route named from directions 30 / 35 (simpler rules 29); TA/TVA/HP/SSL 17 / 35
+(= always TA); forecast from healthy cells alone 15 / 35. Results: [12_11_report.md](report/12_11_report.md).
+Round 2 (job 472687, fig48): centred space, residual field and polyp size do not raise it (0.66–0.69);
+frozen on NEWCo it holds (0.69, route 11 / 13); knowing the polyp's own centre gives 0.85, its cell mix
+only 0.68. On tissue (job 473936, fig49): the direction score finds the existing polyp only in some sections
+(AUROC 0.37–0.93) and shows no clean gradient in lining next to a polyp. Shown in the deck as an exploratory slide (`tissue`, section 8270_5) by owner decision.
+Deck: Predict slide rebuilt on the field, Map slide explains DestVI (12-10; record). Avoid gpu-51 and gpu-52 (NFS hangs 12-10).
+
 ## Blocked / parked
 
 - Synapse Level-4 objects (governance issue; no credentials on host).
@@ -133,6 +145,6 @@ Open (owner): pool NEWCo into a three-cohort fit? Revise the paper's Detect sect
 
 ## Current reporting interval
 
-Week ending 2026-12-11: [record](report/12_11_record.md), [results](report/12_11_report.md). Previous: [12_04 results](report/12_04_report.md) (final sprint and G1–G3).
+Week ending 2026-12-18: [record](report/12_18_record.md), [results](report/12_18_report.md). Previous: [12_11 record](report/12_11_record.md), [12_11 results](report/12_11_report.md).
 Select again with `bash scripts/ensure_week.sh` before each weekly update.
 Forward actions are in [PLAN.md](PLAN.md).

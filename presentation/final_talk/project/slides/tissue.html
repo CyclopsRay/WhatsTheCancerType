@@ -1,0 +1,14 @@
+<section id="tissue" data-transition="fade">
+<img class="logo" src="/_blob/af3d4ea16fc81b7a8d2e6d522b9e7173" alt="Team WhatsTheCancerType logo: a colon shaped as a question mark">
+<h2>b + c) Predict on tissue: which healthy lining looks on its way? (exploratory)</h2>
+<div class="row" style="gap:48px">
+<img src="/_blob/d68ffa9aa1abab720e5abc8cf7ece3f7" alt="One serrated polyp slice, one dot per tissue spot. Left, the pathologist's truth: two polyp regions in orange and healthy lining in gray between them. Right, our model: each spot coloured by how far it has moved along its predicted direction; the polyp regions are dark, the lining pale, and the 15 healthy-lining spots furthest along are ringed, most of them in a strip beside the upper polyp and a cluster beside the lower one" style="width:950px; height:640px; object-fit:contain">
+<div class="side" style="gap:28px">
+<p class="say">We give every tissue spot its predicted direction from step b and ask how far it has already moved along it.</p>
+<p class="say"><b>74 of 86</b> polyp spots have moved further than 9 in 10 healthy-lining spots.</p>
+<p class="say">Of the 15 lining spots furthest along (ringed), <b>7</b> lie within 3 spots of the polyp; chance would give 4.</p>
+<p class="cap">One serrated slice. No tissue was followed in time, so this is a picture of where lining leans toward a polyp, not a tested forecast.</p>
+</div>
+</div>
+<aside>This slide joins step b and step c, and it is exploratory. Step b gives every healthy cell a predicted direction of change. Here we carry that onto tissue: for every spot we take the healthy lining of the same slice that it most resembles as its starting point, and measure how far the spot has moved from there along the predicted direction. On the left is the pathologist’s truth for one serrated polyp slice. On the right is our score. The polyp lights up: 74 of 86 polyp spots have moved further than nine in ten lining spots. Then the question: which healthy lining is furthest along? The 15 ringed spots; 7 of them lie within three spots of the polyp, where chance would put about 4. We have no follow-up of any tissue, so we cannot say these spots will become polyp, and on our other slices the picture is less clear: the score finds the existing polyp well in only some of them, and the distance trend is weak. It is a way of looking, not a result we lean on.</aside>
+</section>

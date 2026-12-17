@@ -118,15 +118,22 @@ TALK = [  # plain-words rows for the final-talk slide: label, index into CLAIMS 
 ]
 
 
-def talk_figure(vals, passed, counts, gene_min, figdir):
-    """Slide version (presentation/final_talk): one row per pre-registered test, before and now."""
+def talk_figure(vals, passed, counts, gene_min, figdir, only_held=False):
+    """Slide version (presentation/final_talk): one row per pre-registered test, before and now.
+    only_held=True writes fig45_talk_held.png with the three tests that passed (owner, 2026-12-10:
+    the talk shows the positive results; all seven stay in fig45 and the report)."""
     PURPLE, NO, LINE, GRAYT = "#3b1a5a", "#b23a48", "#d9d3e3", "#8a8496"
     plt.rcParams.update({"font.size": 17, "font.family": "DejaVu Sans"})
-    fig, ax = plt.subplots(figsize=(11.6, 6.6))
-    n = len(TALK)
+    rows = [t for t in TALK if not only_held or t[1] in (None, 0, 2)]
+    if only_held:  # cold-read fix: name what each number is
+        plain = {None: "Route genes move as in our 33\n(share of genes)", 0: "Biopsy: polyp or healthy\n(AUC)",
+                 2: "Biopsy: right route\n(share of polyps)"}
+        rows = [(plain[k], k, grp) for _, k, grp in rows]
+    fig, ax = plt.subplots(figsize=(6.2, 4.4) if only_held else (11.6, 6.6))
+    n = len(rows)
     ys = []
-    for i, (lab, k, grp) in enumerate(TALK):
-        y = n - 1 - i + {"gene": 1.2, "biopsy": 0.6, "cell": 0}[grp]
+    for i, (lab, k, grp) in enumerate(rows):
+        y = n - 1 - i + ({"gene": 0.4, "biopsy": 0, "cell": 0} if only_held else {"gene": 1.2, "biopsy": 0.6, "cell": 0})[grp]
         ys.append(y)
         if k is None:
             now, before, mark, ok = gene_min, None, 0.80, gene_min >= 0.80
@@ -147,23 +154,32 @@ def talk_figure(vals, passed, counts, gene_min, figdir):
             txt = "95–100%"
         if k == 7:
             txt = f"{now:.3f}"  # 0.748 sits just under the 0.75 mark
-        ax.text(1.05, y, txt, va="center", ha="left", fontsize=17, color=col, fontweight="bold")
-        ax.text(1.27, y, "held" if ok else "no", va="center", ha="left", fontsize=17, color=col)
-    ax.set_yticks(ys, [t[0] for t in TALK])
+        ax.text(1.04 if only_held else 1.05, y, txt, va="center", ha="left", fontsize=17, color=col, fontweight="bold")
+        if not only_held:
+            ax.text(1.27, y, "held" if ok else "no", va="center", ha="left", fontsize=17, color=col)
+    ax.set_yticks(ys, [t[0] for t in rows])
     ax.tick_params(axis="y", length=0, labelsize=17, colors="#221d2b")
     ax.tick_params(axis="x", labelsize=14, colors=GRAYT)
     for sp_ in ["top", "right", "left"]:
         ax.spines[sp_].set_visible(False)
     ax.spines["bottom"].set_color(GRAYT)
-    ax.set_xlim(-0.02, 1.02)
-    ax.set_xticks([0, 0.5, 1.0], ["0", "0.5", "1"])
-    ax.set_ylim(-0.6, n + 0.9)
+    if only_held:  # every row sits above 0.7: show 0.5-1 so the rows are readable at half-slide width
+        ax.set_xlim(0.5, 1.01)
+        ax.set_xticks([0.5, 0.75, 1.0], ["0.5", "0.75", "1"])
+    else:
+        ax.set_xlim(-0.02, 1.02)
+        ax.set_xticks([0, 0.5, 1.0], ["0", "0.5", "1"])
+    ax.set_ylim(-0.6, n + (0.1 if only_held else 0.9))
     ax.scatter([], [], s=90, facecolor="white", edgecolor=GRAYT, lw=2, label="our 33 people")
     ax.scatter([], [], s=90, color=PURPLE, label="44 new people")
     ax.plot([], [], color="#221d2b", lw=2, label="pass mark, set before looking")
-    ax.legend(frameon=False, fontsize=14, loc="lower center", bbox_to_anchor=(0.32, -0.2), ncol=3,
-              handletextpad=0.3, columnspacing=1.2)
-    out = figdir / "fig45_talk.png"
+    if only_held:
+        ax.legend(frameon=False, fontsize=14, loc="upper left", bbox_to_anchor=(-0.75, -0.16), ncol=3,
+                  handletextpad=0.3, columnspacing=1.0)
+    else:
+        ax.legend(frameon=False, fontsize=14, loc="lower center", bbox_to_anchor=(0.32, -0.2), ncol=3,
+                  handletextpad=0.3, columnspacing=1.2)
+    out = figdir / ("fig45_talk_held.png" if only_held else "fig45_talk.png")
     fig.savefig(out, dpi=200, bbox_inches="tight")
     plt.close(fig)
     print("wrote", out)
@@ -246,6 +262,7 @@ def main(derived, figdir):
     T1 = pd.read_csv(V / "t1_gene_map.tsv", sep="\t")
     gene_min = T1.loc[~T1.set.str.startswith("all genes") & (T1.route_fit != "conv - serr"), "sign_agree"].min()
     talk_figure(vals, passed, counts, gene_min, figdir)
+    talk_figure(vals, passed, counts, gene_min, figdir, only_held=True)
     for c, v, p in zip(CLAIMS, vals, passed):
         print(f"{c[0]:58s} before {c[1]:.3f}  now {v:.3f}  passed {p}")
 

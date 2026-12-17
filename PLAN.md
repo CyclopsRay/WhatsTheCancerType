@@ -69,6 +69,10 @@ leave-one-person-out, HP vs SSL, mito check, matching nulls, within-state split,
 The "Four next-step models" follow-ups are answered: the flow does not beat other people's polyps in
 any space or with composition conditioning; detection is settled on the own-person reference.
 
+2026-12-10: direction field run (fig47, report 12_11): per-cell direction is predictable only at the
+route-average level. Round 2 done the same day (fig48): method variants do not help, NEWCo replicates,
+the gap is the person's own polyp centre. Not started: more seeds; per-fold PCA refit; genotype as input.
+
 Remaining before the final deliverable (owner decisions):
 1. Choose the claims for the final talk / report from the 12-04 results; replace the DIS-only route
    sets by the pooled sets wherever they are quoted.

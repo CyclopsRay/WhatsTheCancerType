@@ -699,3 +699,273 @@ Done (deck version 1796752747-5760; local sources `presentation/final_talk/`):
   participant IDs to driver mutations from the governance-held exome VCFs. **Owner decision: publish
   as is; the repository will be made private when the project ends (in a few days).** The VCF files
   themselves stay on /nfs-stor only.
+
+## 2026-12-09 — Talk: Map slide = algorithm design + one visualization (owner)
+
+- Owner: report positive results only; the Map slide is about the algorithm design plus a
+  visualization. Slide 8 now: the four-step model schematic (`talk_map_algo.png`: spot of ~10
+  cells, split into cell types by DestVI with the person's own single cells as reference, map of
+  polyp-only share), and one conventional section, 8270_2 / HTA11_10711 (`talk_map_own.png`):
+  pathologist's outline next to our map with the outline shaded underneath.
+- Number shown: 50 of 60 spots with > 20 % polyp-only cells lie inside the pathologist's outline
+  (adenoma + border = 321 of 665 spots), `visium_mapping/props_8270_2_HTA11_10711_same.tsv.gz`.
+- Left out of the talk, still true (report 12_04 M1): own vs other AUC 0.62 / 0.47 and 0.62 own
+  reference lights healthy pieces on 8270_1; serrated sections not separated; the other-people
+  reference gives exactly 0 polyp-only cells on 8270_1 / 8270_2 (unexplained, possible artifact).
+- Cold-read fixes: outline overlaid, number added, DestVI explained in a gray line, undefined
+  "stem / mature" labels removed from the schematic, title no longer promises an own-vs-other
+  contrast the slide does not show. Deck 1796762475-681f.
+
+## 2026-12-09 — Talk: data + plan merged; pathway graph back on the gene map (owner)
+
+- Owner: merge slides 4 (data) and 5 (idea / three models) into one that only says which sequencing
+  we used, how much data, and what each is for; put the pathway graph back on slide 3 (right side).
+- Slide 4 `data` is now a plain three-column table: single-cell RNA-seq, 33 paired people → gene map,
+  Detect, Predict; single-cell RNA-seq, 44 new people → test only; spatial RNA-seq (Visium), 27 slices
+  (7 polyps, 20 cancers) → Map and cancer routes; exome DNA-seq, 208 polyps → route check. One closing
+  line: every model reads a polyp against healthy lining (everyone's for Detect, own for Predict / Map).
+  Dropped from the slide: the one-person / two-routes surprise numbers (<0.1 % / 6 % / 27 %) and the
+  "past models average over people" gap line; the `recap` slide and its schematic (`talk_recap.png`)
+  are removed from the deck (file kept in git history).
+- Slide 3 `genemap` (owner's title "Literature Review: gene map for each route" kept): fig41a pathway /
+  regulator dot grid (`images/regulators.png`) added to the right of the gene map; notes gain one
+  sentence on it. Deck now 10 slides, version 1796837667-c1d7. No preview render on this host.
+
+## 2026-12-10 — Talk: slide 4 led by the pipeline picture (owner: "visual first", said many times)
+
+- Owner: the merged data table still had too much text; keep the original pipeline figure and let the
+  picture lead. Slide 4 `data` now: the three-model schematic (`talk_recap.png`) on the right; on the left
+  three numbered sequencing types, name plus sample count only, no gray lines: ① single-cell RNA-seq
+  (33 + 44 new people), ② spatial RNA-seq (27 tissue slices), ③ exome DNA-seq (208 polyps) → route check.
+  Matching numbered dots sit on the picture where each is used: ① on Detect, Predict and Map's
+  single-cell reference, ② on Map's tissue slice. Exome is not part of the three models, so ③ has no dot
+  on the picture. Deck version 1796857104-09b5.
+- Follow-up (owner, 2026-12-10): add the DNA check as a fourth step in the picture. `talk_recap.png`
+  (`recap()` in make_talk_figures.py, new `dna_panel`) now has panel d "Check with DNA": the route we
+  call from genes (conventional / serrated dot) → the same polyp's DNA, a broken Wnt gene (APC) or the
+  BRAF switch stuck on. Schematic only, no numbers (the numbers stay on the `mutations` slide: 21 / 21
+  conventional with a Wnt break, 8 / 13 serrated with BRAF V600E). Bottom row now Map + Check; ③ dot on
+  panel d; "→ route check" text removed from the left list. Deck version 1796858163-11d9.
+
+## 2026-12-10 — Talk: Detect VAE line, Predict formula, step-4 DNA slide, verification slide (owner)
+
+Owner asked for four changes; deck version 1796860101-10e2, cold-read fixes 1796860187-7edb (local sources `presentation/final_talk/`). Cold read: DNA figure now says which mutation marks which route, "truth: the polyp's DNA", "gene activity (RNA)"; new-people rows name their measure (share of genes, AUC, share of polyps).
+- **Detect (slide 5):** one line added: a VAE trained on other people's healthy cells finds 18 / 35 polyps
+  at the same 46 / 49 healthy biopsies kept, against 26 / 35 for PCA + nearest neighbours (AUROC 0.82 vs
+  0.88; recon `all`, calibrated error; `H1/h1_eval.tsv`, report 12_11 H1.1).
+- **Predict (slide 6), owner asked "what is the algorithm":** the slide now states it as a formula.
+  Each person = one pseudobulk log-CPM profile (cells summed, 2,000 genes picked on the training units);
+  guess = mean polyp of the other people of the same route + λ × (own healthy − their mean healthy);
+  λ = least-squares slope of polyp offset on healthy offset, pooled over genes, fitted on the other people
+  only (leave one person out; full-data λ 0.588 conventional, 0.391 serrated). No other fitted part
+  (`scripts/predict_direct.py`, `shrink()` / `ladder()`).
+- **Step 4 (slide 8 `mutations`):** retitled "4. Check with DNA: mutations match our route call". Left:
+  how the exome is used, (1) exome VCF of each polyp, (2) look for a Wnt break (APC truncation, CTNNB1
+  hotspot) or BRAF V600E, (3) compare with the route called from the same polyp's genes. Right: new
+  `figures/talk_dna.png` (`dna_check()` in make_talk_figures.py): Wnt-break polyps 12 / 14 called
+  conventional, BRAF polyps 8 / 8 called serrated. The per-person pathologist-route bars (21 / 21, 8 / 13)
+  moved to the speaker notes.
+- **Correction to G1a section 3 (report 12_11):** "Wnt-break R > 0 in 13 / 15" double-counts HTA11_7696,
+  whose one scRNA specimen (3000711011) links to two VCFs (syn27056734, syn55257951). Counted once per
+  specimen it is **12 / 14**; the two below zero are unchanged (HTA11_5212, HTA11_7469; 0.9 % and 0.07 %
+  new cells). BRAF 8 / 8 is unaffected. fig46 D still plots 15 points (one duplicate).
+- **Verification (slide 9 `newpeople`):** owner: show only the positive results for new people, and slides
+  8 and 9 are both verification, so arrange them. Decision: slide 8 is the pipeline's step 4 (DNA) only;
+  the cancer panel (11 / 11 MSS conventional, 6 / 9 MSI serrated, `talk_cancer.png`) moved to slide 9,
+  now "Verification: the routes hold in new people and in cancers". New people show only the three tests
+  that passed (`figures/fig45_talk_held.png`, `make_newco_figure.py` `only_held=True`; x axis 0.5–1).
+  The four failed tests and the "3 of 7" verdict stay in fig45 and the report, not in the talk.
+
+## 2026-12-10 — Direction field (owner request): predict where a cell goes, not what the polyp looks like
+
+Owner: the Predict step as built (pseudobulk own-offset guess, slide 6) is not the question. The
+question is whether we can predict how a cell develops: an ODE in PCA space. Match each person's
+healthy and polyp cells (Wasserstein), train a network that gives a direction for any 50-d point
+(size does not matter), score cosine against the actual direction, and compare the direction with
+something to name the polyp type.
+
+Design decisions (mine, made to run without waiting):
+- 50 PCs; DIS and VAL pooled on shared genes so that 4 polyp types have enough people; one PCA.
+- Matching = the step-4 one-sided entropic OT (polyp side exact, healthy side KL-relaxed), because
+  a polyp's cell mix differs from the lining; a balanced matching would force every healthy cell to move.
+- The network is a time-free field v(x): the right-hand side of dx/dt = v(x) with speed discarded
+  (loss 1 − cosine). Differs from the 10-23 flow (fig20), which was scored on where the whole cloud
+  lands (energy distance), not on per-cell direction.
+- Baselines chosen to see what the network adds: constant arrow, point-at-centre, kNN, and a
+  split-half ceiling. Polyp naming: actual directions against each route / type field.
+- Result (report 12_11, fig47): cosine 0.67 (ceiling 0.95), equal to point-at-centre 0.68; route
+  call 30 / 35, equal to simpler rules; 4 types at the TA-majority level; forecast from healthy
+  cells alone at chance. Reading: direction is predictable, but only the route-average part of it.
+- Operational: first test job 472611 hung 20 min on gpu-51 (process stuck on the /nfs-stor mount,
+  0 CPU); cancelled, rerun with `--exclude=gpu-51` (472646 test, 472650 full, ~5 min).
+- Not done, owner to choose: frozen fields applied to NEWCo; per-fold PCA refit; whether this
+  replaces slide 6. The deck is unchanged.
+
+## 2026-12-10 — Direction field round 2 (owner: can it be better, is there more to mine?)
+
+Plan (mine): three questions. (a) Better method: person-centred space, residual field with early
+stopping, polyp size as input. (b) Where is the gap to the ceiling: a ladder of oracles (route →
+real cell mix → real polyp centre → ceiling). (c) Does it hold in new people: frozen fields on NEWCo.
+Outcome (report 12_11, fig48): (a) no; every variant stays at 0.66–0.69, and the apparent gain in the
+centred space is the baseline getting worse, not the field getting better (the --test run had
+suggested a gain; the full run and the cross-space comparison corrected that). (b) the gap is the
+person's own polyp centre (0.85), not the cell mix (0.68). (c) yes: 0.69 and route 11 / 13 on NEWCo.
+Reading: the predictable part of a cell's direction is the route-average part and it replicates;
+the rest is specific to the person's polyp and is not in the healthy cells.
+Not done: more seeds; per-fold PCA refit; a field conditioned on the person's driver genotype.
+
+## 2026-12-10 — Final talk: Predict slide rebuilt on the direction field (owner: "update the deck first")
+
+- Slide `predict` (title kept exactly as the owner retitled it on the page: "b) Predict: from normal cell
+  to predict polyp evolution"). Left: schematic of the model (one healthy cell, real direction toward its
+  matched polyp cells, our predicted direction) with the agreement scale 0.40 / 0.67 / 0.95
+  (`direction_pairs.tsv` medians). Right: route named from each polyp's real directions, 30 / 35 with the
+  person left out and 11 / 13 in NEWCo (`dir2_pairs.tsv`, raw space, residual field).
+  Figures `figures/talk_direction_{arrows,route}.png` (`direction_arrows()`, `direction_route()` in
+  `scripts/make_talk_figures.py`), copied to `presentation/final_talk/images/direction_{model,route}.png`.
+- Slide `data`: panel b of the pipeline picture (`talk_recap.png`) now shows the direction schematic
+  instead of the offset model; alt text updated. Nothing else on that slide changed.
+- Cold-read check by a fresh subagent on the first drafts: the real-data arrow plot (2 of 50 dimensions)
+  was cluttered and looked like disagreement, so it was replaced by the schematic; grey legend markers
+  replaced by hollow shape markers. Not re-checked after the redraw.
+- Kept off the slide, said in the speaker notes: the network scores the same as "head for the average
+  polyp of the route"; healthy cells alone do not give the route. The old offset model (24 / 33) is no
+  longer in the deck; its figures stay in `figures/talk_predict*.png`.
+- Known mix of sources on the slide: the 0.67 is the round-1 field (0.66 in round 2, different gene set);
+  on NEWCo the residual field equals the centre rule (early stopping kept no correction), so the
+  11 / 13 is the centre rule's call.
+- **Map slide (same day, owner: "Map also needs to explain the model", room left beside the schematic):**
+  a numbered model text now sits to the right of the four-step picture, numbers matching the picture's
+  steps: (1–2) a spot holds about 10 cells, so its genes are a mixture; (3) DestVI learns each cell type's
+  genes from this person's own single cells, then finds the mixture that best explains the spot; (4) spots
+  coloured by polyp-only share. The owner's hand-shifted image was put into a row with the text (same
+  place and size); the lower "DestVI: a published tool…" caption was cut to the own-reference sentence;
+  speaker notes describe the two stages. Not previewed after the edit.
+
+## 2026-12-10 — Direction field carried onto the Visium sections (owner request; negative)
+
+Owner: now that step 2 predicts directions, put it on the step-3 spatial data and predict whether
+those cells will later become polyp. Design (mine): a direction alone gives every spot an arrow, so it
+cannot say "whether"; the testable quantity is how far a spot has already moved along its predicted
+direction, relative to a matched healthy baseline from the same section. Checks: does it find the
+existing polyp, and do normal spots nearer the polyp score higher (the only stand-in for "will become",
+since nothing is followed in time). Spots centred on the section's normal-mucosa mean, cells on the
+person's healthy mean; field trained without the six Visium people. Result (report 12_11, fig49):
+AUROC 0.37–0.93 for the existing polyp, no clean gradient in the two contiguous sections. Decision: not
+added to the deck. gpu-52 hung the same way as gpu-51 (job 473902 cancelled); both excluded.
+Not tried: cell-type-resolved spot expression from DestVI instead of whole-spot expression.
+- **Owner, same day:** no follow-up data is needed; give a sensible visualization first. This is a course
+  project: a negative result may go in the deck if it is interesting, and the positive results stay.
+  Done: `figures/talk_direction_tissue.png` (`direction_tissue()` in `make_talk_figures.py`; section
+  8270_5, serrated, field score hex-smoothed): pathologist truth next to the score map, the 15
+  healthy-lining spots furthest along ringed. Numbers on the slide: 74 / 86 polyp spots above the lining's
+  90th percentile; 7 of the 15 ringed spots within 3 spots of the polyp, 4.1 expected (15 × 39 / 143).
+  New slide `tissue` after `map`, titled as exploratory; caption and notes say nothing was followed in
+  time and that the other slices are less clear. 8270_5 was chosen because it is the section where the
+  score works best (AUROC 0.93); the notes say so in plain words.
+
+## 2026-12-10 — Final report draft v2: restructured to the talk's logic (owner asked)
+
+- Owner: "按照现在的逻辑，重新审查 paper 然后部分重构". "Current logic" read as the deck as it stands
+  (version 1796919663-92b7; the owner has removed the `newpeople` slide): gene map → a) Detect →
+  b) Predict → c) Map → b + c) Predict on tissue → d) Check with DNA → takeaway.
+- New files: `presentation/final_paper/draft_v2.md` → `final_report_draft_v2.pdf` (8 pages),
+  `supplement_v2.md` → `final_report_supplement_v2.pdf` (12 pages). v1 files kept untouched.
+- What the review found in v1 against the results since 12-04, and what v2 does:
+  - Predict (old 3.4, own-offset predictor, "40 %") did not hold in NEWCo (5 / 14). v2 replaces it with
+    the direction field (0.67 vs 0.40, ceiling 0.95; route 30 / 35, NEWCo 11 / 13; ladder), states that
+    the centre rule scores the same, and keeps the old predictor as one sentence + Fig. S17.
+  - Detect now leads with the biopsy call by PCA + nearest neighbours (26 / 35, 46 / 49) and says the
+    VAE is worse (18 / 35); the cell-level scores are one paragraph (old Fig. 4 → S16).
+  - DNA: the 4-of-4 vs 0-of-3 sentence is replaced by G1a (53 / 62, 17 / 22; 21 / 21, 8 / 13; 12 / 14, 8 / 8),
+    new section 3.5 with fig46.
+  - New section 3.6: NEWCo (3 of 7 tests; which hold, which fail) with fig45; carcinoma shortened to one
+    paragraph (old Fig. 7 → S18). The ASC-from-stem-cells claim is no longer in the Discussion, because
+    it failed in NEWCo (0 / 6).
+  - Regulators merged into 3.1 (old Fig. 3 → S15). Tissue direction is in 3.4, marked exploratory.
+  - Fig. 1 is now the four-step schematic `talk_recap.png`. Title: "Its Own Healthy Lining" → "Healthy
+    Lining", "and Checking" added (Detect uses other people's lining).
+- Supplement: S1–S14 keep their numbers; S15–S20 appended, so citation order in the text is not sequential.
+- `scripts/report_to_pdf.py`: `![alt|0.7](path)` sets a figure to 70 % of the text width (needed to
+  hold 8 figures in 8 pages). v1 still renders to 8 pages.
+- Not done: references 21 (Cuturi 2013) and 22 (Schiebinger 2019) are not yet checked against Crossref;
+  the PDF layout was not looked at (no PDF viewer on the node), only page count and per-page fill.
+
+## 2026-12-10 — Draft v2: direction-field wording softened (owner asked)
+
+- Owner: weaken how the direction field is described. In `draft_v2.md` section 3.3 and the Discussion,
+  the sentences "an arrow to the average polyp scores the same (0.68)", "healthy cells alone do not say
+  which route (15 of 35, chance)" and "a poor way to forecast" were reworded: the field is described as
+  shared across people and stable under method changes (0.66–0.69), "close to" the route arrow; the route
+  is stated as an input. No number changed; the full comparison stays in `12_11_report.md`, Fig. 4 and S19.
+
+## 2026-12-10 — Draft v2: Figures 5 and 6 merged into one tissue figure (owner asked)
+
+- New `scripts/make_tissue_panel.py DERIVED ST_MASTER figures` → `figures/report_panel_tissue.png`
+  (seconds, login node). One row per Visium section, five aligned columns: H&E crop | pathologist
+  annotation (spots enlarged to near-touching discs; conventional blue, serrated orange, healthy gray) |
+  marker-gene route call | own-reference purity (ASC + SSC, DestVI) | `field_sm` direction score with
+  the 15 furthest healthy-lining spots ringed. The other-people reference column was dropped (all
+  seven sections, own vs other, remain in Supp. Fig. S8). Spots are drawn in image coordinates, so
+  each row's columns share the H&E's scale and orientation (checked by overlaying spots on the H&E).
+- Rows chosen by how convincing the direction column is: **8270_5** (serrated, AUROC 0.93; polyp lit,
+  7 of the 15 ringed lining spots within 3 spots of the polyp) and **8270_1** (conventional, 0.69; the
+  hot strip sits in the polyp piece, the ringed spots sit in one "healthy" piece where marker genes
+  also call conventional and own-reference purity is raised). 8270_1 is turned a quarter turn so its
+  three pieces stack and the spots stay readable. Dropped: 8270_2 (0.57; most of the large polyp
+  stays pale, only its lower edge lights) and 8270_3 (0.37; lining lights as much as the polyp).
+- Caveat visible in the figure: in 8270_5 the own reference holds almost no polyp-only cells (max
+  share 0.002 per spot; other-people reference 0.36 mean in adenoma), so its purity map is empty.
+  This is the 1 of 4 sections where the other reference separates better (0.92 vs 0.85); said in
+  the caption.
+- `draft_v2.md`: old Fig. 5 + Fig. 6 → one Fig. 5 (width 0.78, the widest that keeps 8 pages);
+  old Fig. 7 → 6, old Fig. 8 → 7. The own-vs-other sentence in 3.4 now cites Supp. Fig. S8; the
+  route sentence cites Fig. 5; "(Fig. 6)" in Predict-on-tissue → "(Fig. 5, top)". No number changed.
+  PDF re-rendered: 8 pages.
+
+## 2026-12-11 — Fig. 5 of draft v2: gene-map column, two-route direction colours, 8270_2 back (owner asked)
+
+- Owner's hunch: the direction map looks poor because the pathologist's annotation is coarse; what if the
+  gene map annotates the tissue? Quick check (scratch script, login node; `map/map_spots.tsv.gz`
+  `geneset_route_sm` joined to `direction_spatial/dirsp_spots.tsv.gz`). "Gene-map polyp" = the N spots with
+  the highest route gene-set score, N = number of pathologist polyp spots (adenoma + border).
+
+  | section | field vs pathologist (AUROC) | field vs gene-map label | wrong-route field vs gene-map label | Spearman field ~ gene-set score |
+  |---|---|---|---|---|
+  | 8270_1 | 0.68 | 0.77 | 0.65 | 0.60 |
+  | 8270_2 | 0.58 | 0.81 | 0.71 | 0.69 |
+  | 8270_3 | 0.36 | 0.49 | 0.41 | −0.13 |
+  | 8270_5 | 0.93 | 0.94 | 0.21 | 0.74 |
+
+  (0.68 / 0.58 / 0.36 here include border spots as polyp; the report's 0.69 / 0.57 / 0.37 do not.)
+  Reading: in the two conventional sections gene map, own-reference purity and direction mark the same
+  band, finer than the pathologist's whole-piece labels. Not independent evidence: all three come from
+  the same single-cell polyp-vs-healthy contrast. In 8270_3 the direction score itself fails.
+- `scripts/make_tissue_panel.py` changed: column 3 is now the gene map (conventional-only vs
+  serrated-only gene score, neighbours averaged) instead of the marker-gene call; column 5 shows the
+  direction of both routes. Shared encoding: hue = the route with the larger value, depth = that value
+  above the section's healthy-lining median, scaled to its 98th percentile. Rows: 8270_5, 8270_1, 8270_2.
+- Share of clearly moved polyp spots (> 0.3 of the scale) that follow the section's own route:
+  8270_5 61 / 61, 8270_1 116 / 147 (0.79), 8270_2 61 / 64 (0.95). Over all polyp spots: 0.92, 0.57, 0.45
+  (most polyp spots in the conventional sections barely move). The 0.3 cut is ad hoc.
+- Draft v2 "Predict on tissue" paragraph and Fig. 5 caption rewritten to match; figure at 0.60 text
+  width to hold 8 pages (figure fonts raised to 10 pt).
+
+## 2026-12-11 — Fig. 5: only the polyp piece of 8270_1, short labels (owner asked)
+
+- `make_tissue_panel.py`: for 8270_1 only the tissue piece holding polyp spots is drawn (its two
+  healthy pieces are dropped from the picture; colour scales still use the whole section). Its 15
+  ringed lining spots were in a dropped piece, so that row has no rings. Headers and legend shortened.
+  Three rows × five columns; figure 6.7 × 4.4 in.
+
+### 2026-12-11 · Deck: DNA check moved to backup; data slide step d = Predict on tissue
+
+- Owner cut the Check-with-DNA slide from the spoken talk for time. Data & Pipeline slide now shows
+  a Detect, b Predict, c Map, **d Predict on tissue**, with **Check with DNA** as a separate strip below a dashed line
+  (`scripts/make_talk_figures.py` `recap_tissue()` → `figures/talk_recap_tissue.png`, copied to
+  `presentation/final_talk/images/recap_tissue.png`). Panel d is a schematic (not data): spots on the two-route
+  colour scale, polyp dark, a few ringed lining spots next to it.
+- `figures/talk_recap.png` is left unchanged because it is the paper's Fig. 1, where DNA is still section 3.5.
+- Marker 2 (spatial RNA) now points at both c and d; marker 3 (exome) at the DNA strip. Speaker notes updated.
+- `mutations` slide moved after `takeaway` as a "Backup" section (s4), title "Backup · Check with DNA: …";
+  tissue slide title "b + c)" → "d)". Deck versions 1796947141-f720 … 1796947156-2af1.

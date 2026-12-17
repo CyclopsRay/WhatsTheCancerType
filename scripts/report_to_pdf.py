@@ -2,7 +2,8 @@
 """Render the progress report Markdown, figures included, to PDF.
 
 Handles what draft_v1.md uses: headings, paragraphs, numbered lists, images
-(![alt](path), resolved against the Markdown file), inline **bold**, *italic*
+(![alt](path), resolved against the Markdown file; ![alt|0.7](path) sets the figure to 70 % of
+the text width), inline **bold**, *italic*
 and `code`, and HTML comments (dropped). Captions (paragraphs starting with
 **Figure) and the reference list are set smaller. A figure that almost fits the rest of a page is
 shrunk (to no less than 72 %) rather than pushed to the next page. Prints the page count.
@@ -38,13 +39,13 @@ def blocks(md):
     kind, buf = None, []
     for raw in md.splitlines() + [""]:
         line = raw.rstrip()
-        image = re.match(r"^!\[[^\]]*\]\(([^)]+)\)$", line.strip())
+        image = re.match(r"^!\[[^\]|]*(?:\|([0-9.]+))?\]\(([^)]+)\)$", line.strip())
         if not line.strip() or image or line.startswith("#") or re.match(r"^\d+\.\s", line):
             if buf:
                 yield kind, " ".join(buf)
             kind, buf = None, []
         if image:
-            yield "img", image.group(1)
+            yield "img", (image.group(2), float(image.group(1) or 1))
         elif line.startswith("## "):
             yield "h2", line[3:]
         elif line.startswith("# "):
@@ -103,9 +104,9 @@ def render(src, dest):
             pdf.multi_cell(width, H2 * 0.5, body, new_x="LMARGIN", new_y="NEXT")
             pdf.ln(1)
         elif kind == "img":
-            path = (src.parent / body).resolve()
+            path = (src.parent / body[0]).resolve()
             w_px, h_px = PdfImageSize.of(path)
-            w = width
+            w = width * body[1]
             room = pdf.h - pdf.b_margin - pdf.get_y() - 24
             if w * h_px / w_px > room:
                 if room >= 0.72 * w * h_px / w_px:
