@@ -86,6 +86,7 @@ script's docstring and in the weekly report cited.
 
 | Figure | File in `figures/` | Command |
 |---|---|---|
+| Graphical abstract | `graphical_abstract.png` | generated with GPT (OpenAI) from the authors' prompt; not made by code |
 | 1 | `talk_recap_v5.png` | `python scripts/make_paper_fig1.py figures` (schematic, no data) |
 | 2 | `fig30_core_pooled.png` | `python scripts/make_core_figures.py $D figures` |
 | 3 | `fig42_specimen_call.png` | `python scripts/make_extra_h1_figure.py $D/extra_h1 figures` |

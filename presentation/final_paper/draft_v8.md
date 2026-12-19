@@ -1,3 +1,10 @@
+![Graphical abstract|0.92](../../figures/graphical_abstract.png)
+
+Graphical abstract. Generated with GPT (OpenAI) from a prompt written by the authors and checked by
+the authors against the results; a schematic that shows no data.
+
+\pagebreak
+
 # Reading Each Polyp Against Healthy Lining: Detecting, Predicting, Mapping and Checking the Two Routes of Colorectal Precancer
 
 Yuqi Lei, Muhammed Bah
@@ -5,10 +12,9 @@ Yuqi Lei, Muhammed Bah
 ## Abstract
 
 Colorectal cancer caused more than 900,000 deaths in 2024 (1). Most cases begin as a conventional
-adenoma or a serrated lesion, two kinds of polyp that follow different routes to cancer. Gene
-expression varies a lot between people, which makes a polyp hard to read against someone else's
-healthy tissue. We therefore compared each polyp with healthy colon lining from the same person, in
-33 people from the HTAN Vanderbilt study. This paired comparison gives a gene map of the two routes:
+adenoma or a serrated lesion, two kinds of polyp that follow different routes to cancer. Because
+gene expression varies a lot between people, we compared each polyp with healthy colon lining from
+the same person, in 33 people from the HTAN Vanderbilt study. This paired comparison gives a gene map of the two routes:
 358 genes change in both, 211 only in conventional polyps and 155 only in serrated ones. We then used
 healthy lining as the reference for four tasks. A simple nearest-neighbour detector told polyp
 biopsies from healthy ones with an AUROC of 0.88 and found more polyps than learned autoencoder
@@ -167,8 +173,8 @@ person's own cells contain almost no polyp-specific cells, so this map stays emp
 sections are in Supplementary Fig. S12); and each spot's score along the direction predicted for
 each route, in the same colours. Rings: the 15 healthy-lining spots with the highest scores.
 
-**2.5 Check with DNA: do the mutations agree?** All of the results above come from gene expression.
-DNA gives an independent check, because none of our models used it. By histology, Wnt alterations
+**2.5 Check with DNA: do the mutations agree?** DNA gives a check that is independent of gene expression,
+because none of our models used it. By histology, Wnt alterations
 appeared almost only in adenomas and BRAF V600E almost only in serrated lesions (Fig. 6). Among the
 people with single-cell data, all 21 in the conventional group carried a Wnt alteration and 8 of 13
 in the serrated group carried BRAF V600E. Within the same polyp, expression and DNA agreed. Twelve
@@ -214,26 +220,25 @@ matched healthy sample and beats learned models, although it misses biopsies wit
 In tissue the person's own cells were the better reference, and the route read from expression
 agreed with the polyp's mutations.
 
-Prediction is where the lining fell short. The direction learned from other people describes the
+Prediction fell short. The direction learned from other people describes the
 route, and the lining alone does not reveal which route a polyp follows. Figure 4 suggests that one
 polyp biopsy would add more than further modelling of healthy cells. Because nothing was followed
 over time, each direction describes a match between two samples from the same person and cannot be
 read as a forecast.
 
-The test in new people drew the same line. Results built on genes and whole biopsies held, and the
-single-cell results did not, perhaps partly because the new data were shallower. All three cohorts
+In new people, results built on genes and whole biopsies held and the single-cell results did not,
+perhaps partly because the new data were shallower. All three cohorts
 come from one centre. The next steps are to test the frozen models at another centre, fit one gene
 map on all three cohorts, and collect deeper single-cell data to learn where the polyp-specific
 cells come from.
 
 ## 4. Conclusion
 
-Reading each polyp against the same person's healthy lining separates the two routes of colorectal
-precancer and supports three practical tasks: recognising a polyp biopsy with a simple detector,
-locating polyp cells in tissue, and naming the route in agreement with the polyp's mutations. The
-gene- and biopsy-level results held in a held-out cohort from the same centre. Healthy lining alone
-could not tell which route a person's polyp follows, so predicting a polyp from the lining will need
-a polyp sample, deeper single-cell data or follow-up over time.
+Read against the same person's healthy lining, the two routes of colorectal precancer separate
+clearly, and a polyp biopsy can be recognised, located in tissue and assigned a route that matches
+its mutations. These gene- and biopsy-level results held in a held-out cohort. Healthy lining alone
+could not tell which route a polyp follows; that will need a polyp sample, deeper data or follow-up
+over time.
 
 ## 5. STAR Methods
 
@@ -243,7 +248,7 @@ a polyp sample, deeper single-cell data or follow-up over time.
 (5, 10): CZ CELLxGENE Discover (11), collection a48f5033-3438-4550-8574-cdff3263fdfd.
 Held-out cohort (NEWCo), VUMC_HTAN_NEWCo_EPI_V2.h5ad: Synapse syn51069188. Visium sections of
 polyps and carcinomas with pathologist annotations (7): OSF, osf.io/hftq2. Exome variant
-files, HTAN Bulk DNA Level 3 for HTA11: Synapse. Gene sets: MSigDB Hallmark (12, 13) and KEGG (14) as Enrichr libraries (15); CollecTRI regulons (16).
+files (124 people; polyps, carcinomas and other tissue), HTAN Bulk DNA Level 3 for HTA11: Synapse. Gene sets: MSigDB Hallmark (12, 13) and KEGG (14) as Enrichr libraries (15); CollecTRI regulons (16).
 UCSC hg19-to-hg38 chain file (17).
 
 *Software.* Python 3.10 with scanpy 1.11.5 (18), anndata 0.11.4 (19), PyDESeq2 0.5.2
@@ -271,8 +276,7 @@ epithelial cells. Thirty-three people gave both healthy lining and a polyp: 19 a
 (tubular or tubulovillous adenoma) and 15 a serrated one (hyperplastic polyp or sessile serrated
 lesion), one person both (Supplementary Fig. S1). One had only 50 healthy cells, so Detect and
 Predict use 32 people. NEWCo holds 70,296 epithelial cells from 44 further people, with a median of
-2,500–3,600 transcripts per cell against 5,300–9,600. The exome files cover 124 people and include
-carcinomas.
+2,500–3,600 transcripts per cell against 5,300–9,600.
 
 **Method details**
 
@@ -316,7 +320,7 @@ cells, with non-epithelial cells in both. The share of ASC and SSC per spot was 
 pathologist's annotation by AUROC, raw and averaged with six neighbours, and each section's route was
 called from published markers (5) inside the annotated lesion. Exploratorily, spots were scored
 by their displacement along the predicted direction from the mean of their 15 most similar normal
-spots, with a network trained without the six people who have sections.
+spots, using a network trained without these six people.
 
 *Check with DNA.* Files on hg19 were lifted to GRCh38 with the UCSC chain (17). A truncating APC
 variant or a CTNNB1 hotspot counted as the conventional signature and BRAF V600E as the serrated

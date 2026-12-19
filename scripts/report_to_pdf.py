@@ -4,7 +4,7 @@
 Handles what draft_v1.md uses: headings, paragraphs, numbered lists, images
 (![alt](path), resolved against the Markdown file; ![alt|0.7](path) sets the figure to 70 % of
 the text width), inline **bold**, *italic*
-and `code`, and HTML comments (dropped). Captions (paragraphs starting with
+and `code`, HTML comments (dropped), and a line `\\pagebreak` (starts a new page). Captions (paragraphs starting with
 **Figure) and the reference list are set smaller. A figure that almost fits the rest of a page is
 shrunk (to no less than 72 %) rather than pushed to the next page. Prints the page count.
 
@@ -40,6 +40,12 @@ def blocks(md):
     for raw in md.splitlines() + [""]:
         line = raw.rstrip()
         image = re.match(r"^!\[[^\]|]*(?:\|([0-9.]+))?\]\(([^)]+)\)$", line.strip())
+        if line.strip() == "\\pagebreak":
+            if buf:
+                yield kind, " ".join(buf)
+            kind, buf = None, []
+            yield "pb", None
+            continue
         if not line.strip() or image or line.startswith("#") or re.match(r"^\d+\.\s", line):
             if buf:
                 yield kind, " ".join(buf)
@@ -93,7 +99,9 @@ def render(src, dest):
         pdf.ln(size * 0.18)
 
     for kind, body in blocks(src.read_text()):
-        if kind == "h1":
+        if kind == "pb":
+            pdf.add_page()
+        elif kind == "h1":
             pdf.set_font("Serif", "B", H1)
             pdf.multi_cell(width, H1 * 0.5, body, align="C", new_x="LMARGIN", new_y="NEXT")
             pdf.ln(2)
