@@ -23,22 +23,23 @@ forecasts future polyps.
 ## 1. Introduction
 
 Most colorectal cancers begin as polyps, and polyps follow one of two main routes. Conventional
-adenomas usually start with loss of APC and gather further mutations along a well-known path (2).
-Serrated lesions usually start with BRAF activation and widespread gene silencing (3), and they are
-thought to give rise to roughly 15–30% of colorectal cancers (4). Many serrated lesions are flat and
-pale, which makes them easier to miss at colonoscopy. Being able to tell the two routes apart, both
-in single cells and in tissue, would help early detection.
+adenomas usually start with loss of APC and gather further mutations along a well-known path
+(2). Serrated lesions usually start with BRAF activation and widespread gene silencing
+(3), and they are thought to give rise to about a quarter of colorectal cancers (4).
+Many serrated lesions are flat and pale, which makes them easier to miss at colonoscopy. Being able
+to tell the two routes apart, both in single cells and in tissue, would help early detection.
 
 Single-cell atlases have mapped both routes. Chen et al. (5) described an adenoma-specific cell
 (ASC) that grows from crypt stem cells and a serrated-specific cell (SSC) that arises from mature
-cells through metaplasia. Later studies followed polyps into cancer (6) and across tissue (7), and
-traced the clonal origins of precancer with lineage recording in mice and clonal analysis of human
-polyps (8). Even healthy crypts already carry cancer-gene mutations (9).
+cells through metaplasia. Later studies followed polyps into cancer (6) and across tissue
+(7), and traced the clonal origins of precancer with lineage recording in mice and clonal
+analysis of human polyps (8). About 1% of healthy crypts in middle-aged adults already carry
+likely driver mutations (9).
 
 People differ in genetics, age, colon site and sample handling, and these differences can be as
 large as the changes a disease causes. A polyp compared with other people's healthy tissue shows
-both at once. The Vanderbilt cohort (5) avoids this problem, because most people in it gave a polyp
-and a piece of their own healthy lining. We built every analysis on this pairing, checked each
+both at once. The Vanderbilt cohort (5) avoids this problem, because most people in it gave a
+polyp and a piece of their own healthy lining. We built every analysis on this pairing, checked each
 result with one person left out at a time, and tested the frozen models on people no model had seen.
 
 We asked whether healthy lining is a good enough reference to answer four questions about a polyp
@@ -58,10 +59,9 @@ serrated the BRAF mutation. Schematic, not data.
 
 ## 2. Results
 
-We analysed epithelial single-cell data from two Vanderbilt cohorts, a discovery set and a
-validation set, in which 33 people gave both a polyp and healthy lining (Supplementary Fig. S1). A
-third cohort of 44 people from the same centre was held back for testing. We also used Visium
-sections of polyps from six of the 33 people and exome variants of the polyps.
+We analysed single-cell data from 33 people who gave both a polyp and healthy lining
+(Supplementary Fig. S1) and held back a third cohort of 44 people for testing. Visium sections and
+exome variants of the polyps were used for mapping and for the DNA check.
 
 **2.1 Inferring a paired gene map of the two routes.** For each route we compared every polyp with
 the same person's lining, pooling the two cohorts (Fig. 2). The comparison found 358 genes that
@@ -151,10 +151,10 @@ other people's cells missed entirely. In three of the four sections that also co
 the share of polyp-specific cells followed the pathologist's outline more closely (Fig. 5;
 Supplementary Figs. S12, S13).
 
-We also projected the predicted directions onto tissue. In one serrated section the polyp stood out
-along the serrated direction, but the score failed in another section, and lining next to a polyp
-did not score clearly higher than lining further away (Supplementary Figs. S14, S15). No tissue was
-followed over time, so this exploratory map cannot show which lining will become a polyp.
+As an exploratory step, we also projected the predicted directions onto tissue. In one serrated
+section the polyp stood out along the serrated direction, but the score failed in another section,
+and lining next to a polyp did not score clearly higher than lining further away (Supplementary
+Figs. S14, S15).
 
 ![Figure 5|0.85](../../figures/report_panel_tissue.png)
 
@@ -208,9 +208,8 @@ polyp-specific cells; cross = wrong route.
 
 ## 3. Discussion
 
-We asked how far a person's own healthy lining could go as a reference for reading their polyp. For
-detection and mapping it worked well. Compared against the lining, the two routes separate into a
-gene map that recovers their known biology. A simple detector recognises polyp biopsies without a
+We asked how far a person's own healthy lining could go as a reference for reading their polyp, and
+for detection and mapping it worked well. A simple detector recognises polyp biopsies without a
 matched healthy sample and beats learned models, although it misses biopsies with few polyp cells.
 In tissue the person's own cells were the better reference, and the route read from expression
 agreed with the polyp's mutations.
@@ -227,99 +226,165 @@ come from one centre. The next steps are to test the frozen models at another ce
 map on all three cohorts, and collect deeper single-cell data to learn where the polyp-specific
 cells come from.
 
-## 4. Methods
+## 4. Conclusion
 
-**Data.** We used the HTAN Vanderbilt epithelial single-cell data (5): a discovery set (DIS, 65,088
-cells) and a validation set (VAL, 57,723 cells). Thirty-three people gave both healthy lining and a
-polyp, 19 with a conventional polyp and 15 with a serrated one; one person had both (Supplementary
-Fig. S1). One of them had too few healthy cells for Detect and Predict, which therefore use 32
-people. A third set from the same centre (NEWCo, 44 new people) was kept aside as a test; its cells
-were sequenced about half as deeply. We also used seven Visium sections of polyps from six of the
-33 people, Visium sections of carcinomas from 20 patients (7) and exome variant files from 124
-people.
+Reading each polyp against the same person's healthy lining separates the two routes of colorectal
+precancer and supports three practical tasks: recognising a polyp biopsy with a simple detector,
+locating polyp cells in tissue, and naming the route in agreement with the polyp's mutations. The
+gene- and biopsy-level results held in a held-out cohort from the same centre. Healthy lining alone
+could not tell which route a person's polyp follows, so predicting a polyp from the lining will need
+a polyp sample, deeper single-cell data or follow-up over time.
 
-**Gene map.** We summed counts per specimen (10) and, for each route, fitted a paired PyDESeq2
-model (11) over DIS and VAL, so that each polyp is compared with the same person's lining. A gene
-counts as changed at an adjusted p below 0.05 and at least a two-fold change. Shared genes change in
-both routes in the same direction; route-specific genes change in one route and differ
-significantly between the two. We refitted the models with each person left out, and read pathways
-and regulators with Hallmark gene sets (12, 13), KEGG and the targets of CollecTRI regulators (14).
+## 5. STAR Methods
 
-**Detect.** For each tested person we built a healthy reference from other people: 50 principal
-components fitted on their cells, with their healthy cells as neighbours. A cell is flagged when its
-mean distance to its 15 nearest healthy neighbours is larger than for 95% of healthy cells, and a
-biopsy is called a polyp when its share of flagged cells is higher than in 95% of other people's
-healthy biopsies. For the benchmark we trained variational autoencoders on the same healthy cells and scored cells by
-reconstruction error or by latent distance (15–17); a classifier trained on labelled polyp cells
-served as a ceiling. A biopsy's route is read from whether its conventional-specific or
-serrated-specific genes are higher, using gene sets refitted without that person.
+**Key resources**
 
-**Predict.** We placed all cells in 50 principal components. Within each person, we matched healthy
-cells to the cells of that person's polyp by optimal transport (18, 19), a method used to link
-snapshots taken at different times (20). The inferred direction of a healthy cell points from the
-cell to the polyp cells it is matched to. A small neural network, trained on other people and told
-the route, predicts this direction, and we score it by the cosine between predicted and inferred
-directions. As simpler baselines we used one fixed arrow per route and an arrow from each cell to
-the average polyp of its route. A polyp's route is the one whose predicted directions fit its
-inferred directions better. The principal components were fitted once on all cells, including the
-person left out; for the new cohort they were fitted on DIS and VAL only, and the networks were
-frozen.
+*Data.* HTAN Vanderbilt epithelial single-cell RNA-seq, discovery (DIS) and validation (VAL) sets
+(5, 10): CZ CELLxGENE Discover (11), collection a48f5033-3438-4550-8574-cdff3263fdfd.
+Held-out cohort (NEWCo), VUMC_HTAN_NEWCo_EPI_V2.h5ad: Synapse syn51069188. Visium sections of
+polyps and carcinomas with pathologist annotations (7): OSF, osf.io/hftq2. Exome variant
+files, HTAN Bulk DNA Level 3 for HTA11: Synapse. Gene sets: MSigDB Hallmark (12, 13) and KEGG (14) as Enrichr libraries (15); CollecTRI regulons (16).
+UCSC hg19-to-hg38 chain file (17).
 
-**Map.** DestVI (21) splits each Visium spot into cell types, using either the person's own single
-cells or other people's cells as reference. We compared the share of polyp-specific cells (ASC and
-SSC) in each spot with the pathologist's annotation, and called each section's route from published
-marker genes inside the annotated lesion. As an exploratory step, we also scored each spot along the
-predicted direction, relative to similar normal spots in the same section.
+*Software.* Python 3.10 with scanpy 1.11.5 (18), anndata 0.11.4 (19), PyDESeq2 0.5.2
+(20), scvi-tools 1.3.3 (21), PyTorch 2.1.2 (22), scikit-learn 1.7.2
+(23), SciPy 1.15.2 (24), statsmodels 0.15.0 (25), NumPy 1.26.4 (26),
+pandas 2.3.3 (27), GSEApy 1.3.1 (28) and matplotlib 3.10.9 (29). Our analysis
+code: https://github.com/CyclopsRay/WhatsTheCancerType.
 
-**Check with DNA.** A truncating APC variant or a CTNNB1 hotspot mutation counted as the
-conventional signature, and BRAF V600E as the serrated one. We wrote down the expectations before
-making the calls.
+**Resource availability**
 
-**Validation.** Before opening NEWCo we fixed seven tests and their pass marks (Fig. 7C): one for
-the gene map, two for the biopsy call (the frozen detector, and the same recipe refitted inside
-NEWCo), one for the route call and three at the level of single cells. The direction analysis in
-NEWCo and the carcinoma comparison came later and are not among these tests.
+*Lead contact.* Requests for further information should be directed to the lead contact, Yuqi Lei,
+through the project's GitHub repository.
+
+*Materials availability.* This study generated no new materials or data.
+
+*Data and code availability.* All data are public and listed under Key resources; the exome
+variant files need a free Synapse account and are subject to HTAN data-use terms. All code is at
+https://github.com/CyclopsRay/WhatsTheCancerType. Its README lists the dependencies, the data
+downloads and the scripts that produce each figure, in the order they are run.
+
+**Experimental model and study participant details**
+
+We used only de-identified public data from the HTAN Vanderbilt colorectal precancer study (5, 10), where consent and ethics approval are described. DIS and VAL hold 65,088 and 57,723
+epithelial cells. Thirty-three people gave both healthy lining and a polyp: 19 a conventional polyp
+(tubular or tubulovillous adenoma) and 15 a serrated one (hyperplastic polyp or sessile serrated
+lesion), one person both (Supplementary Fig. S1). One had only 50 healthy cells, so Detect and
+Predict use 32 people. NEWCo holds 70,296 epithelial cells from 44 further people, with a median of
+2,500–3,600 transcripts per cell against 5,300–9,600. The exome files cover 124 people and include
+carcinomas.
+
+**Method details**
+
+*Gene map.* Counts were summed per specimen (30), and for each route a paired PyDESeq2 model
+(20) over DIS and VAL compared each polyp with the same person's lining. A gene counts as
+changed at a Benjamini–Hochberg-adjusted p below 0.05 and an absolute log2 fold change above 1.
+Shared genes change in both routes in the same direction; route-specific genes change in one route
+and differ between routes (z-test on the two fold changes, adjusted p < 0.05). Models were refitted
+with each person left out and within absorptive, goblet and transit-amplifying cells. Pathways were
+tested by over-representation with GSEApy (28) and regulators by CollecTRI target activity
+(16).
+
+*Detect.* For each tested person, 50 principal components of log-normalised variable genes were
+fitted on other people's cells (18, 23). A cell is flagged when its mean distance to its
+15 nearest healthy cells from other people exceeds that of 95% of healthy calibration cells, and a
+biopsy is called a polyp when its share of flagged cells exceeds that of 95% of other people's
+healthy biopsies. The benchmarks were variational autoencoders (31, 32) trained on the same
+healthy cells with scvi-tools (21) and scored by reconstruction error or latent distance,
+and, as a ceiling, a logistic-regression classifier trained on labelled polyp cells. A biopsy's
+route is read from whether its conventional-specific or serrated-specific genes are higher, using
+gene sets refitted without that person.
+
+*Predict.* Cells were placed in 50 principal components fitted once on all DIS and VAL cells,
+including the person left out. Within each person and polyp type, healthy cells were matched to that
+person's polyp cells by entropic optimal transport (33, 34) (ε = 0.05, ρ = 1, healthy side
+relaxed, at most 1,500 cells per side), as used to link snapshots in time (35). A healthy
+cell's inferred direction is the unit vector to the weighted mean of its matched polyp cells. A
+multilayer perceptron with three hidden layers of 256 units, given the cell and the route, was
+trained leave-one-person-out in PyTorch (22) on the loss 1 − cosine. Baselines were one fixed
+arrow per route, the mean direction of the 50 nearest training cells and an arrow to the route's
+average polyp; split-half agreement matched two random halves of the polyp separately. A polyp's
+route is the one whose predictions fit its inferred directions better. A second run, with
+components fitted on DIS and VAL and NEWCo projected onto them, added a learned correction to the
+route average and two reference points that use the polyp itself (its cell-state mix and centre);
+NEWCo networks were frozen.
+
+*Map.* CondSCVI was trained on a single-cell reference and DestVI (36) on each section's spots,
+with scvi-tools (21) and 2,000 shared variable genes. The reference was either the person's
+own epithelial cells, topped up from other people for rare states, or other people's epithelial
+cells, with non-epithelial cells in both. The share of ASC and SSC per spot was compared with the
+pathologist's annotation by AUROC, raw and averaged with six neighbours, and each section's route was
+called from published markers (5) inside the annotated lesion. Exploratorily, spots were scored
+by their displacement along the predicted direction from the mean of their 15 most similar normal
+spots, with a network trained without the six people who have sections.
+
+*Check with DNA.* Files on hg19 were lifted to GRCh38 with the UCSC chain (17). A truncating APC
+variant or a CTNNB1 hotspot counted as the conventional signature and BRAF V600E as the serrated
+one, with expectations written down beforehand. Duplicate files of one specimen were counted once.
+
+*Validation and carcinoma.* Seven tests and pass marks were fixed before NEWCo was opened (Fig. 7C):
+sign agreement of the gene-map genes (at least 80% per set); the frozen detector and the same recipe
+refitted inside NEWCo (each AUROC at least 0.80, with at least 85% of healthy biopsies correctly
+called); the route call (at least 75% overall and 90% with at least 5% polyp-specific cells); and
+three single-cell tests. The NEWCo direction analysis and the carcinoma comparison came later.
+Carcinoma sections were scored with the route gene sets in scanpy (18), as carcinoma spots
+minus normal mucosa.
+
+**Quantification and statistical analysis**
+
+The unit is the specimen for Detect, the person–polyp-type comparison for Predict, the spot for Map,
+and the file, person or distinct specimen for DNA. Differential expression
+used PyDESeq2 Wald tests with Benjamini–Hochberg correction. AUROC confidence intervals come from
+resampling people, with thresholds set without the tested person. We used one-sided Fisher's exact
+tests for mutation against histology, an exact Mann–Whitney test with 1,000 random gene-set pairs for
+the carcinoma ranking, and Spearman correlations, in SciPy (24) and statsmodels (25).
+
+## Author Contributions
+
+**Yuqi Lei:** Conceptualization, Methodology, Software, Formal analysis, Investigation, Data
+curation, Visualization, Writing – original draft, Writing – review & editing. **Muhammed Bah:**
+Methodology, Validation, Writing – review & editing.
+
+## Acknowledgements
+
+We thank the HTAN Vanderbilt investigators and the people who donated samples to their study
+(5, 7).
 
 ## References
 
-1. Sung H, et al. Global cancer statistics 2024: GLOBOCAN estimates of incidence and mortality
-   worldwide for 34 cancers in 186 countries. *CA Cancer J Clin* 76(4), e70090 (2026).
+1. Sung H, et al. Global cancer statistics 2024: GLOBOCAN estimates of incidence and mortality worldwide for 34 cancers in 186 countries. *CA Cancer J Clin* 76(4), e70090 (2026).
 2. Fearon ER, Vogelstein B. A genetic model for colorectal tumorigenesis. *Cell* 61, 759–767 (1990).
 3. Snover DC. Update on the serrated pathway to colorectal carcinoma. *Hum Pathol* 42, 1–10 (2011).
-4. Crockett SD, Nagtegaal ID. Terminology, molecular features, epidemiology, and management of
-   serrated colorectal neoplasia. *Gastroenterology* 157, 949–966.e4 (2019).
-5. Chen B, et al. Differential pre-malignant programs and microenvironment chart distinct paths to
-   malignancy in human colorectal polyps. *Cell* 184, 6262–6280.e26 (2021).
-6. Becker WR, et al. Single-cell analyses define a continuum of cell state and composition changes
-   in the malignant transformation of polyps to colorectal cancer. *Nat Genet* 54, 985–995 (2022).
-7. Heiser CN, et al. Molecular cartography uncovers evolutionary and microenvironmental dynamics in
-   sporadic colorectal tumors. *Cell* 186, 5620–5637.e16 (2023).
-8. Islam M, et al. Temporal recording of mammalian development and precancer. *Nature* 634,
-   1187–1195 (2024).
-9. Lee-Six H, et al. The landscape of somatic mutation in normal colorectal epithelial cells.
-   *Nature* 574, 532–537 (2019).
-10. Squair JW, et al. Confronting false discoveries in single-cell differential expression.
-    *Nat Commun* 12, 5692 (2021).
-11. Muzellec B, et al. PyDESeq2: a python package for bulk RNA-seq differential expression analysis.
-    *Bioinformatics* 39, btad547 (2023).
-12. Liberzon A, et al. The Molecular Signatures Database hallmark gene set collection. *Cell Syst* 1,
-    417–425 (2015).
-13. Subramanian A, et al. Gene set enrichment analysis: a knowledge-based approach for interpreting
-    genome-wide expression profiles. *Proc Natl Acad Sci USA* 102, 15545–15550 (2005).
-14. Müller-Dott S, et al. Expanding the coverage of regulons from high-confidence prior knowledge
-    for accurate estimation of transcription factor activities. *Nucleic Acids Res* 51, 10934–10949
-    (2023).
-15. Lopez R, et al. Deep generative modeling for single-cell transcriptomics. *Nat Methods* 15,
-    1053–1058 (2018).
-16. Dann E, et al. Precise identification of cell states altered in disease using healthy
-    single-cell references. *Nat Genet* 55, 1998–2008 (2023).
-17. Lotfollahi M, et al. Mapping single-cell data to reference atlases by transfer learning.
-    *Nat Biotechnol* 40, 121–130 (2022).
-18. Chizat L, et al. Scaling algorithms for unbalanced optimal transport problems. *Math Comput* 87,
-    2563–2609 (2018).
-19. Cuturi M. Sinkhorn distances: lightspeed computation of optimal transport. *Adv Neural Inf
-    Process Syst* 26, 2292–2300 (2013).
-20. Schiebinger G, et al. Optimal-transport analysis of single-cell gene expression identifies
-    developmental trajectories in reprogramming. *Cell* 176, 928–943.e22 (2019).
-21. Lopez R, et al. DestVI identifies continuums of cell types in spatial transcriptomics data.
-    *Nat Biotechnol* 40, 1360–1369 (2022).
+4. Crockett SD, Nagtegaal ID. Terminology, molecular features, epidemiology, and management of serrated colorectal neoplasia. *Gastroenterology* 157, 949–966.e4 (2019).
+5. Chen B, et al. Differential pre-malignant programs and microenvironment chart distinct paths to malignancy in human colorectal polyps. *Cell* 184, 6262–6280.e26 (2021).
+6. Becker WR, et al. Single-cell analyses define a continuum of cell state and composition changes in the malignant transformation of polyps to colorectal cancer. *Nat Genet* 54, 985–995 (2022).
+7. Heiser CN, et al. Molecular cartography uncovers evolutionary and microenvironmental dynamics in sporadic colorectal tumors. *Cell* 186, 5620–5637.e16 (2023).
+8. Islam M, et al. Temporal recording of mammalian development and precancer. *Nature* 634, 1187–1195 (2024).
+9. Lee-Six H, et al. The landscape of somatic mutation in normal colorectal epithelial cells. *Nature* 574, 532–537 (2019).
+10. Rozenblatt-Rosen O, et al. The Human Tumor Atlas Network: charting tumor transitions across space and time at single-cell resolution. *Cell* 181, 236–249 (2020).
+11. CZI Cell Science Program, et al. CZ CELLxGENE Discover: a single-cell data platform for scalable exploration, analysis and modeling of aggregated data. *Nucleic Acids Res* 53, D886–D900 (2025).
+12. Liberzon A, et al. The Molecular Signatures Database hallmark gene set collection. *Cell Syst* 1, 417–425 (2015).
+13. Subramanian A, et al. Gene set enrichment analysis: a knowledge-based approach for interpreting genome-wide expression profiles. *Proc Natl Acad Sci USA* 102, 15545–15550 (2005).
+14. Kanehisa M, Goto S. KEGG: Kyoto Encyclopedia of Genes and Genomes. *Nucleic Acids Res* 28, 27–30 (2000).
+15. Kuleshov MV, et al. Enrichr: a comprehensive gene set enrichment analysis web server 2016 update. *Nucleic Acids Res* 44, W90–W97 (2016).
+16. Müller-Dott S, et al. Expanding the coverage of regulons from high-confidence prior knowledge for accurate estimation of transcription factor activities. *Nucleic Acids Res* 51, 10934–10949 (2023).
+17. Kent WJ, et al. The human genome browser at UCSC. *Genome Res* 12, 996–1006 (2002).
+18. Wolf FA, Angerer P, Theis FJ. SCANPY: large-scale single-cell gene expression data analysis. *Genome Biol* 19, 15 (2018).
+19. Virshup I, Rybakov S, Theis FJ, Angerer P, Wolf FA. anndata: access and store annotated data matrices. *J Open Source Softw* 9, 4371 (2024).
+20. Muzellec B, et al. PyDESeq2: a python package for bulk RNA-seq differential expression analysis. *Bioinformatics* 39, btad547 (2023).
+21. Gayoso A, et al. A Python library for probabilistic analysis of single-cell omics data. *Nat Biotechnol* 40, 163–166 (2022).
+22. Paszke A, et al. PyTorch: an imperative style, high-performance deep learning library. *Adv Neural Inf Process Syst* 32, 8024–8035 (2019).
+23. Pedregosa F, et al. Scikit-learn: machine learning in Python. *J Mach Learn Res* 12, 2825–2830 (2011).
+24. Virtanen P, et al. SciPy 1.0: fundamental algorithms for scientific computing in Python. *Nat Methods* 17, 261–272 (2020).
+25. Seabold S, Perktold J. Statsmodels: econometric and statistical modeling with Python. *Proceedings of the 9th Python in Science Conference*, 92–96 (2010).
+26. Harris CR, et al. Array programming with NumPy. *Nature* 585, 357–362 (2020).
+27. McKinney W. Data structures for statistical computing in Python. *Proceedings of the 9th Python in Science Conference*, 56–61 (2010).
+28. Fang Z, Liu X, Peltz G. GSEApy: a comprehensive package for performing gene set enrichment analysis in Python. *Bioinformatics* 39, btac757 (2023).
+29. Hunter JD. Matplotlib: a 2D graphics environment. *Comput Sci Eng* 9, 90–95 (2007).
+30. Squair JW, et al. Confronting false discoveries in single-cell differential expression. *Nat Commun* 12, 5692 (2021).
+31. Lopez R, et al. Deep generative modeling for single-cell transcriptomics. *Nat Methods* 15, 1053–1058 (2018).
+32. Dann E, et al. Precise identification of cell states altered in disease using healthy single-cell references. *Nat Genet* 55, 1998–2008 (2023).
+33. Chizat L, et al. Scaling algorithms for unbalanced optimal transport problems. *Math Comput* 87, 2563–2609 (2018).
+34. Cuturi M. Sinkhorn distances: lightspeed computation of optimal transport. *Adv Neural Inf Process Syst* 26, 2292–2300 (2013).
+35. Schiebinger G, et al. Optimal-transport analysis of single-cell gene expression identifies developmental trajectories in reprogramming. *Cell* 176, 928–943.e22 (2019).
+36. Lopez R, et al. DestVI identifies continuums of cell types in spatial transcriptomics data. *Nat Biotechnol* 40, 1360–1369 (2022).

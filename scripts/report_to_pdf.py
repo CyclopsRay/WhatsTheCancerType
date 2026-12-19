@@ -99,6 +99,8 @@ def render(src, dest):
             pdf.ln(2)
         elif kind == "h2":
             in_refs = body.strip() == "References"
+            if pdf.get_y() > pdf.h - pdf.b_margin - 30:  # keep a section heading with its text
+                pdf.add_page()
             pdf.ln(2.5)
             pdf.set_font("Serif", "B", H2)
             pdf.multi_cell(width, H2 * 0.5, body, new_x="LMARGIN", new_y="NEXT")
